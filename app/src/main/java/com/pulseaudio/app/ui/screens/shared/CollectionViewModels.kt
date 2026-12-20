@@ -23,7 +23,8 @@ class SmartBucketViewModel(
 
 enum class GroupType(val key: String) {
     ALBUM("album"),
-    ARTIST("artist");
+    ARTIST("artist"),
+    FOLDER("folder");
 
     companion object {
         fun fromKey(key: String?): GroupType = entries.firstOrNull { it.key == key } ?: ALBUM
@@ -59,6 +60,13 @@ class GroupViewModel(
                     .sortedWith(
                         compareBy<Track> { it.album.lowercase() }
                             .thenBy { it.trackNumber ?: Int.MAX_VALUE }
+                            .thenBy { it.title.lowercase() },
+                    )
+
+                GroupType.FOLDER -> allTracks
+                    .filter { it.folderPath == name }
+                    .sortedWith(
+                        compareBy<Track> { it.trackNumber ?: Int.MAX_VALUE }
                             .thenBy { it.title.lowercase() },
                     )
             }

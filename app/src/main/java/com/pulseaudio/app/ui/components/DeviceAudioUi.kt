@@ -1,0 +1,312 @@
+package com.pulseaudio.app.ui.components
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.VolumeOff
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pulseaudio.app.PulseApplication
+import com.pulseaudio.app.R
+import com.pulseaudio.app.audio.volume.DeviceVolumeState
+import com.pulseaudio.app.core.util.TextUtils
+import com.pulseaudio.app.domain.audio.AudioProfile
+import com.pulseaudio.app.domain.audio.AudioSafetyState
+import com.pulseaudio.app.ui.theme.PulseSurface
+import com.pulseaudio.app.ui.theme.PulseSurfaceHigh
+import com.pulseaudio.app.ui.theme.PulseWarning
+import kotlin.math.roundToInt
+
+/**
+ * In-player "Device audio" bar. Shows the real Android `STREAM_MUSIC` volume (kept in sync with
+ * hardware buttons), quick mute / - / + controls, the DynamicsProcessing safety toggle, the
+ * Day / Night / Stealth / Headphone Comfort presets and their estimated software trim.
+ */
+@Composable
+fun DeviceAudioBar(
+    accent: Color,
+    modifier: Modifier = Modifier,
+) {
+    val container = (LocalContext.current.applicationContext as PulseApplication).container
+    val volumeController = container.deviceVolumeController
+    val safetyController = container.audioSafetyController
+    val volume by volumeController.state.collectAsStateWithLifecycle()
+    val safety by safetyController.state.collectAsStateWithLifecycle()
+
+    DeviceAudioBarContent(
+        volume = volume,
+        safety = safety,
+        accent = accent,
+        onSetVolume = volumeController::setVolumeIndex,
+        onStepUp = volumeController::stepUp,
+        onStepDown = volumeController::stepDown,
+        onToggleMute = volumeController::toggleMute,
+        onToggleSafety = safetyController::setEnabled,
+        onSelectProfile = safetyController::setProfile,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun DeviceAudioBarContent(
+    volume: DeviceVolumeState,
+    safety: AudioSafetyState,
+    accent: Color,
+    onSetVolume: (Int) -> Unit,
+    onStepUp: () -> Unit,
+    onStepDown: () -> Unit,
+    onToggleMute: () -> Unit,
+    onToggleSafety: (Boolean) -> Unit,
+    onSelectProfile: (AudioProfile) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val profile = safety.profile
+    val statusColor = when {
+        !safety.supported -> PulseWarning
+        !safety.enabled -> MaterialTheme.colorScheme.onSurfaceVariant
+        safety.effectReady -> MaterialTheme.colorScheme.primary
+        else -> PulseWarning
+    }
+    var dragValue by remember { mutableStateOf<Float?>(null) }
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = PulseSurfaceHigh,
+    ) {
+        Column(
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp),
+        ) {
+            // Header: title, live device volume, safety status and toggle.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = if (volume.isSilent) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.device_audio_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = volumeSummary(volume),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Text(
+                    text = audioSafetyStatusText(safety),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = statusColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 6.dp),
+                )
+                Switch(
+                    checked = safety.enabled,
+                    onCheckedChange = onToggleSafety,
+                    enabled = safety.supported,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                        checkedTrackColor = MaterialTheme.colorScheme.primary,
+                    ),
+                )
+            }
+
+            // Device volume: mute, -, slider, +.
+            val minValue = volume.min.toFloat()
+            val maxValue = volume.max.coerceAtLeast(volume.min + 1).toFloat()
+            val sliderValue = (dragValue ?: volume.current.toFloat()).coerceIn(minValue, maxValue)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(
+                    onClick = onToggleMute,
+                    enabled = volume.available,
+                    modifier = Modifier.size(38.dp),
+                ) {
+                    Icon(
+                        imageVector = if (volume.isSilent) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
+                        contentDescription = stringResource(
+                            if (volume.isSilent) R.string.action_unmute else R.string.action_mute,
+                        ),
+                        tint = if (volume.isSilent) accent else MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                IconButton(
+                    onClick = onStepDown,
+                    enabled = volume.canStepDown,
+                    modifier = Modifier.size(38.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Remove,
+                        contentDescription = stringResource(R.string.action_volume_down),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                Slider(
+                    value = sliderValue,
+                    onValueChange = { dragValue = it },
+                    onValueChangeFinished = {
+                        dragValue?.let { onSetVolume(it.roundToInt()) }
+                        dragValue = null
+                    },
+                    enabled = volume.available && volume.range > 0,
+                    valueRange = minValue..maxValue,
+                    steps = (volume.range - 1).coerceAtLeast(0),
+                    colors = SliderDefaults.colors(
+                        thumbColor = accent,
+                        activeTrackColor = accent,
+                        inactiveTrackColor = Color.White.copy(alpha = 0.2f),
+                    ),
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(
+                    onClick = onStepUp,
+                    enabled = volume.canStepUp,
+                    modifier = Modifier.size(38.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = stringResource(R.string.action_volume_up),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+            }
+
+            // Safety presets: Day / Night / Stealth / Headphone Comfort.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AudioProfile.entries.forEach { entry ->
+                    FilterChip(
+                        selected = profile == entry,
+                        onClick = { onSelectProfile(entry) },
+                        label = {
+                            Text(
+                                text = audioProfileTitle(entry),
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                            )
+                        },
+                        shape = RoundedCornerShape(50),
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = Color.White.copy(alpha = 0.06f),
+                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            selectedContainerColor = accent.copy(alpha = 0.22f),
+                            selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                        ),
+                        border = null,
+                    )
+                }
+            }
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = stringResource(
+                    R.string.device_audio_trim_summary,
+                    TextUtils.formatDb(profile.softwareCeilingDb),
+                    TextUtils.formatDb(profile.bassTrimDb),
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.device_audio_note),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.82f),
+            )
+        }
+    }
+}
+
+/** Quick-adjust sheet opened from the mini-player's volume button. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DeviceAudioSheet(onDismiss: () -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = PulseSurface,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = Color.White.copy(alpha = 0.22f)) },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 28.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.device_audio_title),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 10.dp),
+            )
+            DeviceAudioBar(
+                accent = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun volumeSummary(volume: DeviceVolumeState): String = when {
+    !volume.available -> stringResource(R.string.device_audio_unavailable)
+    volume.isSilent -> stringResource(R.string.device_audio_muted, volume.current, volume.max)
+    else -> stringResource(R.string.device_audio_volume_summary, volume.current, volume.max, volume.percent)
+}

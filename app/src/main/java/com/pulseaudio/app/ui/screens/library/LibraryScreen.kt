@@ -44,6 +44,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -88,6 +89,7 @@ fun LibraryScreen(
     onOpenPlaylist: (Long) -> Unit,
     onOpenAlbum: (String) -> Unit,
     onOpenArtist: (String) -> Unit,
+    onOpenFolder: (String) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val container = (LocalContext.current.applicationContext as PulseApplication).container
@@ -218,6 +220,11 @@ fun LibraryScreen(
                     onOpenArtist = onOpenArtist,
                 )
 
+                LibraryTab.FOLDERS -> FoldersTab(
+                    folders = state.folders,
+                    onOpenFolder = onOpenFolder,
+                )
+
                 LibraryTab.PLAYLISTS -> PlaylistsTab(
                     playlists = state.playlists,
                     onCreatePlaylist = createPlaylist,
@@ -234,6 +241,7 @@ private fun libraryTabLabel(tab: LibraryTab): String = stringResource(
         LibraryTab.SONGS -> R.string.library_tab_songs
         LibraryTab.ALBUMS -> R.string.library_tab_albums
         LibraryTab.ARTISTS -> R.string.library_tab_artists
+        LibraryTab.FOLDERS -> R.string.library_tab_folders
         LibraryTab.PLAYLISTS -> R.string.library_tab_playlists
     },
 )
@@ -447,6 +455,79 @@ private fun ArtistsTab(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FoldersTab(
+    folders: List<FolderGroup>,
+    onOpenFolder: (String) -> Unit,
+) {
+    if (folders.isEmpty()) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            EmptyState(
+                icon = Icons.Rounded.FolderOpen,
+                title = stringResource(R.string.library_tab_folders),
+                body = stringResource(R.string.library_empty_folders),
+            )
+        }
+        return
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        items(folders, key = { it.path }) { folder ->
+            Surface(
+                onClick = { onOpenFolder(folder.path) },
+                shape = RoundedCornerShape(16.dp),
+                color = PulseSurface,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TrackArtwork(
+                        artworkFileName = folder.artworkFileName,
+                        contentDescription = stringResource(R.string.content_album_art, folder.displayName),
+                        seed = folder.path,
+                        modifier = Modifier.size(52.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        iconSize = 24.dp,
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = folder.displayName,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = folder.path,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = pluralStringResource(
+                                R.plurals.song_count,
+                                folder.tracks.size,
+                                folder.tracks.size,
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
             }
         }
     }

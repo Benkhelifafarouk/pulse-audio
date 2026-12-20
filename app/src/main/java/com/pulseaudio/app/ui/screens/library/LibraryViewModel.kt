@@ -17,6 +17,7 @@ enum class LibraryTab(val key: String) {
     SONGS("songs"),
     ALBUMS("albums"),
     ARTISTS("artists"),
+    FOLDERS("folders"),
     PLAYLISTS("playlists");
 
     companion object {
@@ -39,6 +40,15 @@ data class ArtistGroup(
     val artworkFileName: String?,
 )
 
+data class FolderGroup(
+    /** Relative subfolder path as imported, e.g. "Rock/Classics". */
+    val path: String,
+    val tracks: List<Track>,
+    val artworkFileName: String?,
+) {
+    val displayName: String get() = path.substringAfterLast('/')
+}
+
 data class LibraryUiState(
     val tab: LibraryTab = LibraryTab.SONGS,
     val query: String = "",
@@ -46,6 +56,7 @@ data class LibraryUiState(
     val songs: List<Track> = emptyList(),
     val albums: List<AlbumGroup> = emptyList(),
     val artists: List<ArtistGroup> = emptyList(),
+    val folders: List<FolderGroup> = emptyList(),
     val playlists: List<Playlist> = emptyList(),
 )
 
@@ -79,6 +90,7 @@ class LibraryViewModel(
             songs = filteredSongs,
             albums = buildAlbums(tracks),
             artists = buildArtists(tracks),
+            folders = buildFolders(tracks),
             playlists = playlists,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUiState())
@@ -106,6 +118,23 @@ class LibraryViewModel(
                 )
             }
             .sortedBy { it.name.lowercase() }
+    }
+
+    private fun buildFolders(tracks: List<Track>): List<FolderGroup> {
+        return tracks
+            .filter { !it.folderPath.isNullOrBlank() }
+            .groupBy { it.folderPath.orEmpty() }
+            .map { (path, folderTracks) ->
+                FolderGroup(
+                    path = path,
+                    tracks = folderTracks.sortedWith(
+                        compareBy<Track> { it.trackNumber ?: Int.MAX_VALUE }
+                            .thenBy { it.title.lowercase() },
+                    ),
+                    artworkFileName = folderTracks.firstNotNullOfOrNull { it.artworkFileName },
+                )
+            }
+            .sortedBy { it.path.lowercase() }
     }
 
     private fun buildArtists(tracks: List<Track>): List<ArtistGroup> {

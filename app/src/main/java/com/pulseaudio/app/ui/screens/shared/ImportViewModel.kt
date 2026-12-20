@@ -101,7 +101,9 @@ class ImportViewModel(
             _state.update { it.copy(isImporting = true, pendingDuplicates = emptyList()) }
             val second = runCatching {
                 musicRepository.importSources(
-                    sources = pending.map { ImportSource(uri = it.sourceUri) },
+                    sources = pending.map {
+                        ImportSource(uri = it.sourceUri, folderPath = it.folderPath)
+                    },
                     duplicatePolicy = DuplicatePolicy.KEEP,
                 )
             }.getOrElse {

@@ -29,6 +29,10 @@
     <string name="action_remove_favorite">Remove from Liked Songs</string>
     <string name="action_delete_from_device">Delete from device</string>
     <string name="action_retry">Retry</string>
+    <string name="action_mute">Mute</string>
+    <string name="action_unmute">Unmute</string>
+    <string name="action_volume_down">Volume down</string>
+    <string name="action_volume_up">Volume up</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
@@ -76,11 +80,13 @@
     <string name="library_tab_songs">Songs</string>
     <string name="library_tab_albums">Albums</string>
     <string name="library_tab_artists">Artists</string>
+    <string name="library_tab_folders">Folders</string>
     <string name="library_tab_playlists">Playlists</string>
     <string name="library_filter_hint">Filter songs</string>
     <string name="library_empty_songs">No songs yet. Import files or a folder to get started.</string>
     <string name="library_empty_albums">Albums will appear here once you import music.</string>
     <string name="library_empty_artists">Artists will appear here once you import music.</string>
+    <string name="library_empty_folders">Folders appear here after you import a folder. Tracks are grouped by their subfolder.</string>
     <string name="library_empty_playlists">No playlists yet. Tap “New playlist” to make your first one.</string>
     <string name="library_album_subtitle">%1$s · %2$d songs</string>
     <string name="library_artist_subtitle">%1$d songs · %2$d albums</string>
@@ -165,20 +171,26 @@
     <string name="audio_safety_title">Volume safety</string>
     <string name="audio_safety_body">A built-in limiter and gentle compression guard against sudden loud spikes.</string>
     <string name="audio_profile_title">Sound profile</string>
-    <string name="audio_profile_flat">Balanced</string>
-    <string name="audio_profile_flat_desc">Clean playback with limiter protection</string>
+    <string name="audio_profile_day">Day</string>
+    <string name="audio_profile_day_desc">Full, open sound with limiter protection</string>
     <string name="audio_profile_night">Night</string>
     <string name="audio_profile_night_desc">Quieter dynamics for late-night listening</string>
-    <string name="audio_profile_voice">Voice</string>
-    <string name="audio_profile_voice_desc">Clearer speech for podcasts and audiobooks</string>
-    <string name="audio_profile_warm">Warm</string>
-    <string name="audio_profile_warm_desc">Rounded lows and smooth highs</string>
-    <string name="audio_profile_bass">Deep bass</string>
-    <string name="audio_profile_bass_desc">Extra low-end punch without clipping</string>
+    <string name="audio_profile_stealth">Stealth</string>
+    <string name="audio_profile_stealth_desc">Lowest ceiling for quiet rooms and shared spaces</string>
+    <string name="audio_profile_headphone_comfort">Headphone Comfort</string>
+    <string name="audio_profile_headphone_comfort_desc">Softer bass and smoother highs for long headphone sessions</string>
     <string name="audio_safety_unsupported">This device doesn’t expose DynamicsProcessing. Playback continues with your system audio settings.</string>
     <string name="audio_safety_active">Protection active</string>
     <string name="audio_safety_inactive">Protection off</string>
     <string name="audio_safety_waiting">Starts with playback</string>
+
+    <!-- Device audio (in-player STREAM_MUSIC volume + safety bar) -->
+    <string name="device_audio_title">Device audio</string>
+    <string name="device_audio_volume_summary">Media %1$d / %2$d · %3$d%%</string>
+    <string name="device_audio_muted">Muted · Media %1$d / %2$d</string>
+    <string name="device_audio_unavailable">Media volume unavailable</string>
+    <string name="device_audio_trim_summary">Software ceiling %1$s · Bass trim %2$s (estimated)</string>
+    <string name="device_audio_note">Android controls only this device’s media output (STREAM_MUSIC) and DynamicsProcessing. It can’t block other apps’ OS-level overrides, sound leakage, or guarantee avoiding noise fines.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -211,6 +223,18 @@
     <!-- Notification -->
     <string name="notification_channel_name">Playback</string>
     <string name="notification_channel_description">Playback controls for Pulse Audio</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_description">Pulse Audio playback controls: Play, Pause, Play/Pause toggle, Previous, Next, and Repeat.</string>
+    <string name="widget_empty_title">Pulse Audio</string>
+    <string name="widget_empty_subtitle">Nothing playing yet</string>
+    <string name="widget_play">Play</string>
+    <string name="widget_pause">Pause</string>
+    <string name="widget_previous">Previous</string>
+    <string name="widget_next">Next</string>
+    <string name="widget_repeat_off">Repeat off</string>
+    <string name="widget_repeat_all">Repeat all</string>
+    <string name="widget_repeat_one">Repeat one</string>
 
     <!-- Plurals -->
     <plurals name="track_count">

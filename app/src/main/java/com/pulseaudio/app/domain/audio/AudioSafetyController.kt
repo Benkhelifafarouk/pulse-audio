@@ -9,6 +9,10 @@ import kotlinx.coroutines.flow.StateFlow
  */
 enum class AudioProfile(
     val key: String,
+    /** Estimated relative software ceiling applied by the safety chain (dB, 0 = no extra trim). */
+    val softwareCeilingDb: Float,
+    /** Estimated low-end (bass) trim in dB; negative values reduce bass energy. */
+    val bassTrimDb: Float,
     val inputGainDb: Float,
     val limiterThresholdDb: Float,
     val limiterRatio: Float,
@@ -23,10 +27,12 @@ enum class AudioProfile(
     val mbcReleaseMs: Float,
     val mbcPostGainDb: Float,
 ) {
-    FLAT(
-        key = "flat",
-        inputGainDb = -1.0f,
-        limiterThresholdDb = -1.5f,
+    DAY(
+        key = "day",
+        softwareCeilingDb = 0f,
+        bassTrimDb = 0f,
+        inputGainDb = 0f,
+        limiterThresholdDb = -1.0f,
         limiterRatio = 20f,
         limiterAttackMs = 2f,
         limiterReleaseMs = 60f,
@@ -40,69 +46,72 @@ enum class AudioProfile(
     ),
     NIGHT(
         key = "night",
+        softwareCeilingDb = -12f,
+        bassTrimDb = -3.0f,
         inputGainDb = -3.0f,
         limiterThresholdDb = -4.0f,
         limiterRatio = 20f,
         limiterAttackMs = 5f,
         limiterReleaseMs = 120f,
         limiterPostGainDb = 0f,
-        eqGainsDb = listOf(-1.5f, -1.0f, 0f, 0.5f, 0f, -0.5f),
+        eqGainsDb = listOf(-3.0f, -1.5f, 0.5f, 1.0f, 0f, -1.0f),
         mbcRatio = 3.0f,
         mbcThresholdDb = -24f,
         mbcAttackMs = 20f,
         mbcReleaseMs = 350f,
         mbcPostGainDb = 0f,
     ),
-    VOICE(
-        key = "voice",
+    STEALTH(
+        key = "stealth",
+        softwareCeilingDb = -18f,
+        bassTrimDb = -6.0f,
+        inputGainDb = -6.0f,
+        limiterThresholdDb = -8.0f,
+        limiterRatio = 20f,
+        limiterAttackMs = 3f,
+        limiterReleaseMs = 100f,
+        limiterPostGainDb = 0f,
+        eqGainsDb = listOf(-6.0f, -3.0f, 0f, 1.0f, -1.0f, -2.0f),
+        mbcRatio = 4.0f,
+        mbcThresholdDb = -30f,
+        mbcAttackMs = 10f,
+        mbcReleaseMs = 200f,
+        mbcPostGainDb = 0f,
+    ),
+    HEADPHONE_COMFORT(
+        key = "headphone_comfort",
+        softwareCeilingDb = -6f,
+        bassTrimDb = -1.5f,
         inputGainDb = -2.0f,
         limiterThresholdDb = -3.0f,
         limiterRatio = 20f,
-        limiterAttackMs = 3f,
+        limiterAttackMs = 4f,
         limiterReleaseMs = 90f,
         limiterPostGainDb = 0f,
-        eqGainsDb = listOf(-4.0f, -1.5f, 2.5f, 3.0f, 1.5f, -1.0f),
-        mbcRatio = 2.5f,
-        mbcThresholdDb = -20f,
-        mbcAttackMs = 10f,
-        mbcReleaseMs = 180f,
-        mbcPostGainDb = 0f,
-    ),
-    WARM(
-        key = "warm",
-        inputGainDb = -1.5f,
-        limiterThresholdDb = -2.0f,
-        limiterRatio = 20f,
-        limiterAttackMs = 3f,
-        limiterReleaseMs = 80f,
-        limiterPostGainDb = 0f,
-        eqGainsDb = listOf(2.5f, 1.5f, 0f, -0.5f, -1.0f, -1.5f),
+        eqGainsDb = listOf(-1.5f, -0.5f, 0.5f, 1.0f, 0.5f, -1.0f),
         mbcRatio = 2.0f,
-        mbcThresholdDb = -16f,
+        mbcThresholdDb = -18f,
         mbcAttackMs = 20f,
-        mbcReleaseMs = 280f,
-        mbcPostGainDb = 0f,
-    ),
-    BASS(
-        key = "bass",
-        inputGainDb = -1.5f,
-        limiterThresholdDb = -2.0f,
-        limiterRatio = 20f,
-        limiterAttackMs = 3f,
-        limiterReleaseMs = 80f,
-        limiterPostGainDb = 0f,
-        eqGainsDb = listOf(4.5f, 3.0f, 0.5f, 0f, 0f, -0.5f),
-        mbcRatio = 2.0f,
-        mbcThresholdDb = -16f,
-        mbcAttackMs = 20f,
-        mbcReleaseMs = 280f,
+        mbcReleaseMs = 220f,
         mbcPostGainDb = 0f,
     );
 
     companion object {
         val DEFAULT: AudioProfile = NIGHT
 
-        fun fromKey(key: String?): AudioProfile = entries.firstOrNull { it.key == key } ?: DEFAULT
+        /** Keys persisted by 0.1.0 builds, mapped onto the closest current preset. */
+        private val LEGACY_KEYS: Map<String, AudioProfile> = mapOf(
+            "flat" to DAY,
+            "voice" to HEADPHONE_COMFORT,
+            "warm" to HEADPHONE_COMFORT,
+            "bass" to DAY,
+        )
+
+        fun fromKey(key: String?): AudioProfile = when {
+            key == null -> DEFAULT
+            key in LEGACY_KEYS -> LEGACY_KEYS.getValue(key)
+            else -> entries.firstOrNull { it.key == key } ?: DEFAULT
+        }
     }
 }
 

@@ -5,11 +5,13 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.pulseaudio.app.core.AppConstants
 
 /**
  * Schema history:
  *  - v1 (0.1.0-mvp): tracks, playlists, playlist_tracks.
+ *  - v2 (0.2.0): tracks.folderPath for subfolder grouping of SAF tree imports.
  *
  * Rules for future phases:
  *  - Never call fallbackToDestructiveMigration(). Missing migrations must fail loudly.
@@ -22,7 +24,7 @@ import com.pulseaudio.app.core.AppConstants
         PlaylistEntity::class,
         PlaylistTrackEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class PulseDatabase : RoomDatabase() {
@@ -51,8 +53,14 @@ abstract class PulseDatabase : RoomDatabase() {
 
 object PulseMigrations {
     /**
-     * Example for the next schema change:
-     * val MIGRATION_1_2 = object : Migration(1, 2) { override fun migrate(db: SupportSQLiteDatabase) { ... } }
+     * Adds the nullable subfolder path column. Existing rows keep null, which means
+     * "imported as a single file" (no folder grouping).
      */
-    val ALL: Array<Migration> = emptyArray()
+    val MIGRATION_1_2: Migration = object : Migration(1, 2) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE tracks ADD COLUMN folderPath TEXT")
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2)
 }

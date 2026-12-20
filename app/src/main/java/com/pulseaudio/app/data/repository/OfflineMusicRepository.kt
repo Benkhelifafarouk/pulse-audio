@@ -76,24 +76,35 @@ class OfflineMusicRepository(
         }
 
         val sources = mutableListOf<ImportSource>()
-        val pendingDirectories = ArrayDeque<DocumentFile>()
-        pendingDirectories.addLast(root)
+        val pendingDirectories = ArrayDeque<PendingDirectory>()
+        pendingDirectories.addLast(PendingDirectory(root, relativePath = ""))
         var visited = 0
 
         while (pendingDirectories.isNotEmpty() && visited < MAX_TREE_DOCUMENTS) {
-            val directory = pendingDirectories.removeLast()
+            val pending = pendingDirectories.removeLast()
+            val directory = pending.directory
             visited++
             val children = runCatching { directory.listFiles() }.getOrDefault(emptyArray())
             for (child in children) {
                 if (child.isDirectory) {
-                    pendingDirectories.addLast(child)
+                    val childName = child.name?.takeIf { it.isNotBlank() } ?: continue
+                    val childPath = if (pending.relativePath.isEmpty()) {
+                        childName
+                    } else {
+                        "${pending.relativePath}/$childName"
+                    }
+                    pendingDirectories.addLast(PendingDirectory(child, childPath))
                     continue
                 }
                 val name = child.name ?: continue
                 val extension = TextUtils.extensionOf(name)
                 if (extension != null && extension in AppConstants.SUPPORTED_AUDIO_EXTENSIONS) {
                     val documentUri = child.uri.toString()
-                    sources += ImportSource(uri = documentUri, displayName = name)
+                    sources += ImportSource(
+                        uri = documentUri,
+                        displayName = name,
+                        folderPath = pending.relativePath.takeIf { it.isNotBlank() },
+                    )
                 }
             }
         }
@@ -163,14 +174,17 @@ class OfflineMusicRepository(
         val raw = metadataExtractor.extract(uri)
         val title = raw.title ?: TextUtils.cleanTitleFromFileName(displayName)
         val artist = raw.artist ?: unknownArtist
-        val album = raw.album ?: unknownAlbum
+        val folderPath = source.folderPath?.trim()?.takeIf { it.isNotBlank() }
+        val folderName = folderPath?.substringAfterLast('/')?.trim()?.takeIf { it.isNotBlank() }
+        // Subfolder grouping: when a file has no album tag, its relative subfolder becomes the album.
+        val album = raw.album ?: folderName ?: unknownAlbum
         val canonicalArtist = raw.artist.orEmpty()
         val sizeHint = resolveSizeHint(uri)
 
         val fingerprintBeforeCopy = TrackFingerprint.compute(title, canonicalArtist, raw.durationMs, sizeHint)
         val existingBeforeCopy = trackDao.findByFingerprint(fingerprintBeforeCopy)
         if (existingBeforeCopy != null) {
-            recordDuplicate(report, policy, source, title, artist, existingBeforeCopy.id)
+            recordDuplicate(report, policy, source, title, artist, existingBeforeCopy.id, folderPath)
             if (policy != DuplicatePolicy.KEEP) return
         }
 
@@ -192,7 +206,7 @@ class OfflineMusicRepository(
             val existingAfterCopy = trackDao.findByFingerprint(fingerprint)
             if (existingAfterCopy != null) {
                 copiedFile.delete()
-                recordDuplicate(report, policy, source, title, artist, existingAfterCopy.id)
+                recordDuplicate(report, policy, source, title, artist, existingAfterCopy.id, folderPath)
                 return
             }
         }
@@ -202,6 +216,7 @@ class OfflineMusicRepository(
             title = title,
             artist = artist,
             album = album,
+            folderPath = folderPath,
             durationMs = raw.durationMs,
             fileName = copiedFile.name,
             artworkFileName = artworkFileName,
@@ -231,6 +246,7 @@ class OfflineMusicRepository(
         title: String,
         artist: String,
         existingTrackId: Long,
+        folderPath: String? = null,
     ) {
         when (policy) {
             DuplicatePolicy.ASK -> report.duplicates += DuplicateCandidate(
@@ -238,6 +254,7 @@ class OfflineMusicRepository(
                 title = title,
                 artist = artist,
                 existingTrackId = existingTrackId,
+                folderPath = folderPath,
             )
 
             DuplicatePolicy.SKIP -> report.skippedDuplicates++
@@ -315,6 +332,11 @@ class OfflineMusicRepository(
             unsupportedIgnored = unsupportedIgnored,
         )
     }
+
+    private data class PendingDirectory(
+        val directory: DocumentFile,
+        val relativePath: String,
+    )
 
     private companion object {
         const val MAX_TREE_DOCUMENTS = 5_000

@@ -68,6 +68,7 @@ import com.pulseaudio.app.PulseApplication
 import com.pulseaudio.app.R
 import com.pulseaudio.app.core.util.TextUtils
 import com.pulseaudio.app.domain.playback.RepeatMode
+import com.pulseaudio.app.ui.components.DeviceAudioBar
 import com.pulseaudio.app.ui.components.LocalDynamicAccentEnabled
 import com.pulseaudio.app.ui.components.LocalSnackbar
 import com.pulseaudio.app.ui.components.LocalTrackActions
@@ -198,7 +199,7 @@ fun PlayerScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .padding(vertical = 10.dp),
+                    .padding(vertical = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 val artworkSize = minOf(maxWidth * 0.86f, maxHeight)
@@ -359,11 +360,17 @@ fun PlayerScreen(
                 }
             }
 
+            // Device audio: STREAM_MUSIC volume + safety presets, directly in the player.
+            DeviceAudioBar(
+                accent = accent,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+
             // Secondary actions
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 4.dp, bottom = 8.dp),
+                    .padding(top = 2.dp, bottom = 4.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {

@@ -41,6 +41,7 @@ import com.pulseaudio.app.domain.model.SmartPlaylist
 import com.pulseaudio.app.domain.model.Track
 import com.pulseaudio.app.domain.repository.AppSettings
 import com.pulseaudio.app.ui.components.ConfirmDialog
+import com.pulseaudio.app.ui.components.DeviceAudioSheet
 import com.pulseaudio.app.ui.components.LocalCreatePlaylist
 import com.pulseaudio.app.ui.components.LocalDynamicAccentEnabled
 import com.pulseaudio.app.ui.components.LocalSnackbar
@@ -118,6 +119,7 @@ fun PulseApp(container: AppContainer) {
     var createPlaylistDialogOpen by remember { mutableStateOf(false) }
     var pendingAddTrack by remember { mutableStateOf<Track?>(null) }
     var deleteTrack by remember { mutableStateOf<Track?>(null) }
+    var showDeviceAudioSheet by remember { mutableStateOf(false) }
 
     val showMessage: (String) -> Unit = { message ->
         scope.launch {
@@ -199,6 +201,7 @@ fun PulseApp(container: AppContainer) {
                                 },
                                 onTogglePlay = container.playbackConnection::togglePlayPause,
                                 onNext = container.playbackConnection::next,
+                                onOpenDeviceAudio = { showDeviceAudioSheet = true },
                             )
                         }
                         if (showBottomBar) {
@@ -271,6 +274,7 @@ fun PulseApp(container: AppContainer) {
                             onOpenPlaylist = { playlistId -> navController.navigate("playlist/$playlistId") },
                             onOpenAlbum = { album -> navController.navigate("group/${GroupType.ALBUM.key}/${Uri.encode(album)}") },
                             onOpenArtist = { artist -> navController.navigate("group/${GroupType.ARTIST.key}/${Uri.encode(artist)}") },
+                            onOpenFolder = { folder -> navController.navigate("group/${GroupType.FOLDER.key}/${Uri.encode(folder)}") },
                         )
                     }
 
@@ -514,6 +518,10 @@ fun PulseApp(container: AppContainer) {
                     },
                     onDismiss = { deleteTrack = null },
                 )
+            }
+
+            if (showDeviceAudioSheet) {
+                DeviceAudioSheet(onDismiss = { showDeviceAudioSheet = false })
             }
 
             ImportDialogs(

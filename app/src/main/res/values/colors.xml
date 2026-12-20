@@ -3,4 +3,10 @@
     <color name="pulse_window_background">#070A0A</color>
     <color name="pulse_green">#1ED760</color>
     <color name="ic_launcher_background">#0C1512</color>
+    <color name="widget_accent">#1ED760</color>
+    <color name="widget_icon">#F3F7F4</color>
+    <color name="widget_icon_muted">#8FA39B</color>
+    <color name="widget_background">#F2101615</color>
+    <color name="widget_stroke">#2B3732</color>
+    <color name="widget_button_fill">#1AFFFFFF</color>
 </resources>

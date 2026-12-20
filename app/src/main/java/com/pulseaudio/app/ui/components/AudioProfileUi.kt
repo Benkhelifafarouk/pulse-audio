@@ -9,22 +9,20 @@ import com.pulseaudio.app.domain.audio.AudioSafetyState
 @Composable
 fun audioProfileTitle(profile: AudioProfile): String = stringResource(
     when (profile) {
-        AudioProfile.FLAT -> R.string.audio_profile_flat
+        AudioProfile.DAY -> R.string.audio_profile_day
         AudioProfile.NIGHT -> R.string.audio_profile_night
-        AudioProfile.VOICE -> R.string.audio_profile_voice
-        AudioProfile.WARM -> R.string.audio_profile_warm
-        AudioProfile.BASS -> R.string.audio_profile_bass
+        AudioProfile.STEALTH -> R.string.audio_profile_stealth
+        AudioProfile.HEADPHONE_COMFORT -> R.string.audio_profile_headphone_comfort
     },
 )
 
 @Composable
 fun audioProfileDescription(profile: AudioProfile): String = stringResource(
     when (profile) {
-        AudioProfile.FLAT -> R.string.audio_profile_flat_desc
+        AudioProfile.DAY -> R.string.audio_profile_day_desc
         AudioProfile.NIGHT -> R.string.audio_profile_night_desc
-        AudioProfile.VOICE -> R.string.audio_profile_voice_desc
-        AudioProfile.WARM -> R.string.audio_profile_warm_desc
-        AudioProfile.BASS -> R.string.audio_profile_bass_desc
+        AudioProfile.STEALTH -> R.string.audio_profile_stealth_desc
+        AudioProfile.HEADPHONE_COMFORT -> R.string.audio_profile_headphone_comfort_desc
     },
 )
 

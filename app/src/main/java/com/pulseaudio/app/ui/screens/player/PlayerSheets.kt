@@ -22,15 +22,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.RecordVoiceOver
-import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.Timer
-import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -66,6 +65,7 @@ import com.pulseaudio.app.domain.audio.AudioSafetyState
 import com.pulseaudio.app.domain.model.Track
 import com.pulseaudio.app.domain.playback.SleepTimerMode
 import com.pulseaudio.app.domain.playback.SleepTimerState
+import com.pulseaudio.app.ui.components.DeviceAudioBar
 import com.pulseaudio.app.ui.components.TrackArtwork
 import com.pulseaudio.app.ui.components.audioProfileDescription
 import com.pulseaudio.app.ui.components.audioProfileTitle
@@ -377,6 +377,12 @@ fun SoundSheet(
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp),
             )
 
+            // Direct device volume + safety bar, paired with the detailed safety card below.
+            DeviceAudioBar(
+                accent = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -503,9 +509,8 @@ internal fun SheetOptionRow(
 }
 
 private fun profileIcon(profile: AudioProfile): ImageVector = when (profile) {
-    AudioProfile.FLAT -> Icons.Rounded.Tune
+    AudioProfile.DAY -> Icons.Rounded.WbSunny
     AudioProfile.NIGHT -> Icons.Rounded.Bedtime
-    AudioProfile.VOICE -> Icons.Rounded.RecordVoiceOver
-    AudioProfile.WARM -> Icons.Rounded.GraphicEq
-    AudioProfile.BASS -> Icons.Rounded.Speaker
+    AudioProfile.STEALTH -> Icons.Rounded.VisibilityOff
+    AudioProfile.HEADPHONE_COMFORT -> Icons.Rounded.Headphones
 }

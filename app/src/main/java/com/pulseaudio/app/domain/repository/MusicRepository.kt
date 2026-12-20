@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.Flow
 data class ImportSource(
     val uri: String,
     val displayName: String? = null,
+    /** Relative subfolder path inside an imported folder tree, e.g. "Rock/Classics". */
+    val folderPath: String? = null,
 )
 
 enum class DuplicatePolicy {
@@ -28,6 +30,7 @@ data class DuplicateCandidate(
     val title: String,
     val artist: String,
     val existingTrackId: Long,
+    val folderPath: String? = null,
 )
 
 enum class ImportFailureReason {

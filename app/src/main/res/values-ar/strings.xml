@@ -29,6 +29,10 @@
     <string name="action_remove_favorite">إزالة من الأغاني المفضلة</string>
     <string name="action_delete_from_device">حذف من الجهاز</string>
     <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_mute">كتم الصوت</string>
+    <string name="action_unmute">إلغاء الكتم</string>
+    <string name="action_volume_down">خفض الصوت</string>
+    <string name="action_volume_up">رفع الصوت</string>
 
     <!-- Navigation -->
     <string name="nav_home">الرئيسية</string>
@@ -76,11 +80,13 @@
     <string name="library_tab_songs">الأغاني</string>
     <string name="library_tab_albums">الألبومات</string>
     <string name="library_tab_artists">الفنانون</string>
+    <string name="library_tab_folders">المجلدات</string>
     <string name="library_tab_playlists">قوائم التشغيل</string>
     <string name="library_filter_hint">تصفية الأغاني</string>
     <string name="library_empty_songs">لا توجد أغانٍ بعد. استورد ملفات أو مجلدًا للبدء.</string>
     <string name="library_empty_albums">ستظهر الألبومات هنا بعد استيراد الموسيقى.</string>
     <string name="library_empty_artists">سيظهر الفنانون هنا بعد استيراد الموسيقى.</string>
+    <string name="library_empty_folders">تظهر المجلدات هنا بعد استيراد مجلد. تُجمَّع المقاطع حسب مجلدها الفرعي.</string>
     <string name="library_empty_playlists">لا توجد قوائم تشغيل بعد. اضغط «قائمة تشغيل جديدة» لإنشاء أولى قوائمك.</string>
     <string name="library_album_subtitle">%1$s · %2$d من الأغاني</string>
     <string name="library_artist_subtitle">%1$d من الأغاني · %2$d من الألبومات</string>
@@ -169,20 +175,26 @@
     <string name="audio_safety_title">أمان مستوى الصوت</string>
     <string name="audio_safety_body">محدّد مدمج وضغط لطيف يحميان من الارتفاعات المفاجئة في الصوت.</string>
     <string name="audio_profile_title">ملف الصوت</string>
-    <string name="audio_profile_flat">متوازن</string>
-    <string name="audio_profile_flat_desc">تشغيل نقي مع حماية المحدّد</string>
+    <string name="audio_profile_day">نهاري</string>
+    <string name="audio_profile_day_desc">صوت ممتلئ ومنفتح مع حماية المحدّد</string>
     <string name="audio_profile_night">ليلي</string>
     <string name="audio_profile_night_desc">ديناميكيات أهدأ للاستماع ليلًا</string>
-    <string name="audio_profile_voice">كلام</string>
-    <string name="audio_profile_voice_desc">وضوح أعلى للبودكاست والكتب الصوتية</string>
-    <string name="audio_profile_warm">دافئ</string>
-    <string name="audio_profile_warm_desc">جهير مستدير ونغمات عالية ناعمة</string>
-    <string name="audio_profile_bass">باس عميق</string>
-    <string name="audio_profile_bass_desc">دفع إضافي للترددات المنخفضة دون تشويه</string>
+    <string name="audio_profile_stealth">تخفّي</string>
+    <string name="audio_profile_stealth_desc">أدنى سقف للغرف الهادئة والمساحات المشتركة</string>
+    <string name="audio_profile_headphone_comfort">راحة السماعات</string>
+    <string name="audio_profile_headphone_comfort_desc">باس أنعم ونغمات عالية أكثر سلاسة لجلسات السماعات الطويلة</string>
     <string name="audio_safety_unsupported">لا يتيح هذا الجهاز DynamicsProcessing. يستمر التشغيل بإعدادات صوت النظام.</string>
     <string name="audio_safety_active">الحماية مفعّلة</string>
     <string name="audio_safety_inactive">الحماية متوقفة</string>
     <string name="audio_safety_waiting">يبدأ مع التشغيل</string>
+
+    <!-- Device audio (in-player STREAM_MUSIC volume + safety bar) -->
+    <string name="device_audio_title">صوت الجهاز</string>
+    <string name="device_audio_volume_summary">الوسائط %1$d / %2$d · %3$d%%</string>
+    <string name="device_audio_muted">مكتوم · الوسائط %1$d / %2$d</string>
+    <string name="device_audio_unavailable">مستوى صوت الوسائط غير متاح</string>
+    <string name="device_audio_trim_summary">سقف برمجي %1$s · تعديل الباس %2$s (تقديري)</string>
+    <string name="device_audio_note">تتحكم أندرويد هنا في مخرج الوسائط لهذا الجهاز فقط (STREAM_MUSIC) وفي DynamicsProcessing. لا يمكنها منع تجاوزات التطبيقات الأخرى على مستوى النظام، أو تسرب الصوت، أو ضمان تجنب الغرامات المتعلقة بالضوضاء.</string>
 
     <!-- Settings -->
     <string name="settings_title">الإعدادات</string>
@@ -215,6 +227,18 @@
     <!-- Notification -->
     <string name="notification_channel_name">التشغيل</string>
     <string name="notification_channel_description">عناصر التحكم بتشغيل Pulse Audio</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_description">عناصر التحكم بتشغيل Pulse Audio: تشغيل، إيقاف مؤقت، تبديل التشغيل/الإيقاف، السابق، التالي، والتكرار.</string>
+    <string name="widget_empty_title">Pulse Audio</string>
+    <string name="widget_empty_subtitle">لا شيء يُشغَّل بعد</string>
+    <string name="widget_play">تشغيل</string>
+    <string name="widget_pause">إيقاف مؤقت</string>
+    <string name="widget_previous">السابق</string>
+    <string name="widget_next">التالي</string>
+    <string name="widget_repeat_off">التكرار متوقف</string>
+    <string name="widget_repeat_all">تكرار الكل</string>
+    <string name="widget_repeat_one">تكرار مقطع واحد</string>
 
     <!-- Plurals -->
     <plurals name="track_count">

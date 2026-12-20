@@ -74,6 +74,16 @@ object TextUtils {
     /** Formats a duration as a short "m:ss" or "h:mm:ss" value for countdowns. */
     fun formatCountdown(remainingMs: Long): String = formatDuration(remainingMs.coerceAtLeast(0))
 
+    /** Formats a dB trim value as "-12 dB", "-1.5 dB", or "0 dB". */
+    fun formatDb(db: Float): String {
+        val rounded = if (db == db.toInt().toFloat()) {
+            db.toInt().toString()
+        } else {
+            String.format(Locale.US, "%.1f", db)
+        }
+        return "$rounded dB"
+    }
+
     fun formatBytes(bytes: Long): String {
         if (bytes < 1024) return "$bytes B"
         val units = arrayOf("KB", "MB", "GB", "TB")

@@ -51,27 +51,40 @@ fun GroupScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val playback = (LocalContext.current.applicationContext as PulseApplication).container.playbackConnection
     val count = state.tracks.size
+    val songCount = pluralStringResource(R.plurals.song_count, count, count)
+    val displayTitle = when (type) {
+        GroupType.FOLDER -> state.title.substringAfterLast('/')
+        else -> state.title
+    }
     val subtitle = when (type) {
         GroupType.ALBUM -> {
             val artist = state.albumArtist ?: stringResource(R.string.various_artists)
-            artist + " · " + pluralStringResource(R.plurals.song_count, count, count)
+            artist + " · " + songCount
         }
 
         GroupType.ARTIST -> stringResource(R.string.library_artist_subtitle, count, state.albumCount)
+
+        GroupType.FOLDER -> state.title + " · " + songCount
+    }
+    val emptyTitleRes = when (type) {
+        GroupType.ALBUM -> R.string.library_tab_albums
+        GroupType.ARTIST -> R.string.library_tab_artists
+        GroupType.FOLDER -> R.string.library_tab_folders
+    }
+    val emptyBodyRes = when (type) {
+        GroupType.ALBUM -> R.string.library_empty_albums
+        GroupType.ARTIST -> R.string.library_empty_artists
+        GroupType.FOLDER -> R.string.library_empty_folders
     }
 
     TrackCollectionScreen(
-        title = state.title,
+        title = displayTitle,
         subtitle = subtitle,
         artworkFileName = state.artworkFileName,
         fallbackSeed = "${type.key}:${state.title}",
         tracks = state.tracks,
-        emptyTitle = stringResource(
-            if (type == GroupType.ALBUM) R.string.library_tab_albums else R.string.library_tab_artists,
-        ),
-        emptyBody = stringResource(
-            if (type == GroupType.ALBUM) R.string.library_empty_albums else R.string.library_empty_artists,
-        ),
+        emptyTitle = stringResource(emptyTitleRes),
+        emptyBody = stringResource(emptyBodyRes),
         onBack = onBack,
         onPlayTrack = { index -> playback.playTracks(state.tracks, index) },
         onPlayAll = { if (state.tracks.isNotEmpty()) playback.playTracks(state.tracks, 0) },

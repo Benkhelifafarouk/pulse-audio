@@ -10,6 +10,8 @@ data class Track(
     val title: String,
     val artist: String,
     val album: String,
+    /** Relative subfolder path inside an imported SAF tree (null for single-file imports). */
+    val folderPath: String? = null,
     val durationMs: Long,
     val fileName: String,
     val artworkFileName: String? = null,

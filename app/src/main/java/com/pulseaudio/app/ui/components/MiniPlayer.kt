@@ -13,6 +13,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.VolumeOff
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -20,14 +22,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pulseaudio.app.PulseApplication
 import com.pulseaudio.app.R
 import com.pulseaudio.app.domain.model.Track
 import com.pulseaudio.app.domain.playback.PlayerState
@@ -42,8 +48,11 @@ fun MiniPlayer(
     onExpand: () -> Unit,
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,
+    onOpenDeviceAudio: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val deviceVolume by (LocalContext.current.applicationContext as PulseApplication)
+        .container.deviceVolumeController.state.collectAsStateWithLifecycle()
     val duration = if (playerState.durationMs > 0L) playerState.durationMs else track.durationMs
     val progress = if (duration > 0L) {
         (playerState.positionMs.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
@@ -89,6 +98,15 @@ fun MiniPlayer(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                // Compact quick-adjust entry point for device volume and safety presets.
+                IconButton(onClick = onOpenDeviceAudio, modifier = Modifier.size(40.dp)) {
+                    Icon(
+                        imageVector = if (deviceVolume.isSilent) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
+                        contentDescription = stringResource(R.string.device_audio_title),
+                        tint = if (deviceVolume.isSilent) colors.accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp),
                     )
                 }
                 IconButton(onClick = onTogglePlay) {

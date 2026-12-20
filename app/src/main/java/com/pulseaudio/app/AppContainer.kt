@@ -3,6 +3,7 @@ package com.pulseaudio.app
 import android.content.Context
 import com.pulseaudio.app.audio.playback.PlaybackConnection
 import com.pulseaudio.app.audio.safety.Media3AudioSafetyController
+import com.pulseaudio.app.audio.volume.DeviceVolumeController
 import com.pulseaudio.app.core.localization.LanguageManager
 import com.pulseaudio.app.data.local.PulseDatabase
 import com.pulseaudio.app.data.metadata.MediaMetadataExtractor
@@ -16,6 +17,14 @@ import com.pulseaudio.app.domain.repository.CloudSyncRepository
 import com.pulseaudio.app.domain.repository.MusicRepository
 import com.pulseaudio.app.domain.repository.PlaylistRepository
 import com.pulseaudio.app.domain.repository.SettingsRepository
+import com.pulseaudio.app.widget.PulseWidgetProvider
+import com.pulseaudio.app.widget.WidgetSnapshot
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 
 /**
  * Manual dependency graph. Keeping construction here makes every future phase a one-line swap:
@@ -49,4 +58,33 @@ class AppContainer(context: Context) {
         Media3AudioSafetyController(appContext, settingsRepository)
 
     val playbackConnection: PlaybackConnection = PlaybackConnection(appContext, storageManager)
+
+    /** Direct `STREAM_MUSIC` control for the in-player device audio bar. */
+    val deviceVolumeController: DeviceVolumeController = DeviceVolumeController(appContext)
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    init {
+        observeWidgetState()
+    }
+
+    /** Keeps home-screen widgets in sync with playback and track metadata. */
+    private fun observeWidgetState() {
+        appScope.launch {
+            combine(playbackConnection.playerState, musicRepository.tracks) { state, tracks ->
+                val current = state.currentTrackId?.let { id -> tracks.firstOrNull { it.id == id } }
+                WidgetSnapshot(
+                    title = current?.title,
+                    artist = current?.artist,
+                    isPlaying = state.isPlaying,
+                    repeatMode = state.repeatMode,
+                    hasQueue = state.queueTrackIds.isNotEmpty(),
+                )
+            }
+                .distinctUntilChanged()
+                .collect { snapshot ->
+                    runCatching { PulseWidgetProvider.updateAll(appContext, snapshot) }
+                }
+        }
+    }
 }

@@ -54,6 +54,15 @@ class TextUtilsTest {
     }
 
     @Test
+    fun formatDb_rendersWholeAndFractionalDecibels() {
+        assertEquals("0 dB", TextUtils.formatDb(0f))
+        assertEquals("-6 dB", TextUtils.formatDb(-6f))
+        assertEquals("-12 dB", TextUtils.formatDb(-12f))
+        assertEquals("-18 dB", TextUtils.formatDb(-18f))
+        assertEquals("-1.5 dB", TextUtils.formatDb(-1.5f))
+    }
+
+    @Test
     fun formatBytes_usesBinaryUnits() {
         assertEquals("512 B", TextUtils.formatBytes(512L))
         assertEquals("1.0 KB", TextUtils.formatBytes(1024L))

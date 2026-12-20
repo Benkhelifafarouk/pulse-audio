@@ -1,22 +1,25 @@
 # Pulse Audio
 
-**Version:** `0.1.0-mvp` (Phase 1) · **License:** MIT · **Package:** `com.pulseaudio.app`
+**Version:** `0.2.0` · **License:** MIT · **Package:** `com.pulseaudio.app`
 
 Pulse Audio is a standalone, offline-first Android music player: a private, ad-free, account-free
-home for the audio files you already own. Phase 1 focuses on a rock-solid local experience —
-import music into the app's private storage, browse and play it, and keep it invisible to media
-scanners, Google Files, and gallery apps.
+home for the audio files you already own. It imports music into the app's private storage, keeps
+it invisible to media scanners, Google Files, and gallery apps, and adds direct device audio
+controls, folder grouping, and a home-screen playback widget.
 
 > **No internet permission.** The app does not request `INTERNET`, contains no ads, no analytics,
 > no telemetry, no account system, and no Google Drive integration. Everything works on-device.
 
 ---
 
-## Phase 1 feature set
+## Feature set
 
 ### Private, isolated storage
 - Import one or many files through the system **Storage Access Framework** picker
   (`MP3`, `M4A`, `OGG`, `FLAC`, `WAV`), or import an entire folder tree.
+- **Subfolder grouping:** importing a folder tree records each file's relative subfolder
+  (`folderPath`, Room migration 1→2). Tracks are grouped in the **Folders** tab, and a subfolder
+  name becomes the album fallback when a file has no album tag.
 - Every file is **copied** into `context.filesDir/music/` with a generated UUID filename; embedded
   artwork is extracted, downsampled (max 640 px, JPEG 88), and stored in
   `context.filesDir/artwork/`.
@@ -36,16 +39,26 @@ scanners, Google Files, and gallery apps.
   (off / one / all), queue management, and a **sleep timer** (5–60 minutes or end of current
   track; end-of-track fires on real track transitions, not on queue edits).
 - **Mini-player** docked above the bottom navigation on every screen.
+- **In-player Device Audio bar:** a direct **Device Volume** slider with Mute / `-` / `+`
+  controls wired to `AudioManager` (`STREAM_MUSIC`) and synced live with hardware volume keys,
+  paired with the `AudioSafetyController` (`DynamicsProcessing`) toggle and four presets —
+  **Day** (`0 dB`), **Headphone Comfort** (`-6 dB`), **Night** (`-12 dB`), and **Stealth**
+  (`-18 dB`) — plus estimated software ceiling and bass trim readouts. A clear note explains
+  that Android only controls this device's media output and cannot block other apps' overrides,
+  sound leakage, or guarantee avoiding noise fines. The mini-player has a quick volume button
+  that opens the same controls in a sheet.
+- **Home-screen widget:** Play, Pause, classic Play/Pause toggle, Previous, Next, and Repeat
+  (off → all → one) with live track title, artist, and repeat state.
 - **Audio safety** (`AudioSafetyController`): optional `DynamicsProcessing` chain on API 28+
-  with five presets — **Night** (default), **Flat**, **Voice**, **Warm**, **Bass** — including a
-  multi-band compressor and limiter. Gracefully reports unsupported on API 26–27 without
-  affecting playback.
+  with the four presets above, including a multi-band compressor and limiter. Gracefully
+  reports unsupported on API 26–27 without affecting playback.
 - Play counts and last-played timestamps are recorded once per actual track start.
 
 ### Library & discovery
 - **Home:** time-of-day greeting, smart mix cards, playlist shelf, recently added preview, and
   an inviting empty state with import actions.
-- **Library:** Songs / Albums / Artists / Playlists tabs, inline search filter, and import menu.
+- **Library:** Songs / Albums / Artists / Folders / Playlists tabs, inline search filter, and
+  import menu.
 - **Smart playlists:** Recently Added, Favorites, Most Played, Recently Played, and Needs
   Attention (tracks with missing metadata or no artwork).
 - **Playlists:** create, rename, delete, add/remove tracks from any track menu.
@@ -123,7 +136,7 @@ sdk.dir=/path/to/Android/Sdk
 ./gradlew :app:assembleDebug
 # -> app/build/outputs/apk/debug/app-debug.apk
 
-# Unit tests (23 tests)
+# Unit tests (32 tests)
 ./gradlew :app:testDebugUnitTest
 
 # Android Lint (0 errors; warnings are mostly dependency-update notices)
@@ -147,11 +160,11 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 pulse-audio/
 ├── app/
-│   ├── schemas/                 exported Room schema (v1)
+│   ├── schemas/                 exported Room schemas (v1, v2)
 │   └── src/
-│       ├── main/java/...        app source (core/domain/data/audio/ui)
-│       ├── main/res/            values, values-ar, values-de, drawable, xml
-│       └── test/java/...        23 JVM unit tests
+│       ├── main/java/...        app source (core/domain/data/audio/ui/widget)
+│       ├── main/res/            values, values-ar, values-de, drawable, layout, xml
+│       └── test/java/...        32 JVM unit tests
 ├── docs/                        architecture, roadmap, checklist
 ├── gradle/libs.versions.toml    version catalog
 ├── LICENSE                      MIT

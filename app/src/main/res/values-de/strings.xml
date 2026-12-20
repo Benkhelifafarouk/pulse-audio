@@ -29,6 +29,10 @@
     <string name="action_remove_favorite">Aus Lieblingstiteln entfernen</string>
     <string name="action_delete_from_device">Vom Gerät löschen</string>
     <string name="action_retry">Erneut versuchen</string>
+    <string name="action_mute">Stummschalten</string>
+    <string name="action_unmute">Stummschaltung aufheben</string>
+    <string name="action_volume_down">Leiser</string>
+    <string name="action_volume_up">Lauter</string>
 
     <!-- Navigation -->
     <string name="nav_home">Start</string>
@@ -76,11 +80,13 @@
     <string name="library_tab_songs">Titel</string>
     <string name="library_tab_albums">Alben</string>
     <string name="library_tab_artists">Interpreten</string>
+    <string name="library_tab_folders">Ordner</string>
     <string name="library_tab_playlists">Playlists</string>
     <string name="library_filter_hint">Titel filtern</string>
     <string name="library_empty_songs">Noch keine Titel. Importiere Dateien oder einen Ordner, um zu starten.</string>
     <string name="library_empty_albums">Alben erscheinen hier, sobald du Musik importierst.</string>
     <string name="library_empty_artists">Interpreten erscheinen hier, sobald du Musik importierst.</string>
+    <string name="library_empty_folders">Ordner erscheinen hier, nachdem du einen Ordner importiert hast. Titel werden nach Unterordner gruppiert.</string>
     <string name="library_empty_playlists">Noch keine Playlists. Tippe auf „Neue Playlist“, um deine erste zu erstellen.</string>
     <string name="library_album_subtitle">%1$s · %2$d Titel</string>
     <string name="library_artist_subtitle">%1$d Titel · %2$d Alben</string>
@@ -165,20 +171,26 @@
     <string name="audio_safety_title">Lautstärkesicherheit</string>
     <string name="audio_safety_body">Ein integrierter Limiter und sanfte Kompression schützen vor plötzlichen lauten Spitzen.</string>
     <string name="audio_profile_title">Klangprofil</string>
-    <string name="audio_profile_flat">Ausgewogen</string>
-    <string name="audio_profile_flat_desc">Klare Wiedergabe mit Limiter-Schutz</string>
+    <string name="audio_profile_day">Tag</string>
+    <string name="audio_profile_day_desc">Voller, offener Klang mit Limiter-Schutz</string>
     <string name="audio_profile_night">Nacht</string>
     <string name="audio_profile_night_desc">Ruhigere Dynamik für spätes Hören</string>
-    <string name="audio_profile_voice">Stimme</string>
-    <string name="audio_profile_voice_desc">Klarere Sprache für Podcasts und Hörbücher</string>
-    <string name="audio_profile_warm">Warm</string>
-    <string name="audio_profile_warm_desc">Runde Bässe und weiche Höhen</string>
-    <string name="audio_profile_bass">Tiefer Bass</string>
-    <string name="audio_profile_bass_desc">Mehr Druck im Bass ohne Übersteuerung</string>
+    <string name="audio_profile_stealth">Stealth</string>
+    <string name="audio_profile_stealth_desc">Niedrigster Deckel für ruhige Räume und geteilte Bereiche</string>
+    <string name="audio_profile_headphone_comfort">Kopfhörer-Komfort</string>
+    <string name="audio_profile_headphone_comfort_desc">Weichere Bässe und sanftere Höhen für lange Kopfhörer-Sessions</string>
     <string name="audio_safety_unsupported">Dieses Gerät stellt DynamicsProcessing nicht bereit. Die Wiedergabe läuft mit den System-Audioeinstellungen weiter.</string>
     <string name="audio_safety_active">Schutz aktiv</string>
     <string name="audio_safety_inactive">Schutz aus</string>
     <string name="audio_safety_waiting">Startet mit der Wiedergabe</string>
+
+    <!-- Device audio (in-player STREAM_MUSIC volume + safety bar) -->
+    <string name="device_audio_title">Geräteaudio</string>
+    <string name="device_audio_volume_summary">Medien %1$d / %2$d · %3$d%%</string>
+    <string name="device_audio_muted">Stumm · Medien %1$d / %2$d</string>
+    <string name="device_audio_unavailable">Medienlautstärke nicht verfügbar</string>
+    <string name="device_audio_trim_summary">Software-Deckel %1$s · Bass-Trimmung %2$s (geschätzt)</string>
+    <string name="device_audio_note">Android steuert hier nur die Medienausgabe dieses Geräts (STREAM_MUSIC) und DynamicsProcessing. Es kann System-Überschreibungen anderer Apps, Schallaustritt oder Lärmbußgelder weder verhindern noch ausschließen.</string>
 
     <!-- Settings -->
     <string name="settings_title">Einstellungen</string>
@@ -211,6 +223,18 @@
     <!-- Notification -->
     <string name="notification_channel_name">Wiedergabe</string>
     <string name="notification_channel_description">Wiedergabesteuerung für Pulse Audio</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_description">Pulse-Audio-Wiedergabesteuerung: Abspielen, Pausieren, Abspielen/Pausieren umschalten, Zurück, Weiter und Wiederholen.</string>
+    <string name="widget_empty_title">Pulse Audio</string>
+    <string name="widget_empty_subtitle">Noch nichts in Wiedergabe</string>
+    <string name="widget_play">Abspielen</string>
+    <string name="widget_pause">Pausieren</string>
+    <string name="widget_previous">Zurück</string>
+    <string name="widget_next">Weiter</string>
+    <string name="widget_repeat_off">Wiederholen aus</string>
+    <string name="widget_repeat_all">Alle wiederholen</string>
+    <string name="widget_repeat_one">Einen Titel wiederholen</string>
 
     <!-- Plurals -->
     <plurals name="track_count">

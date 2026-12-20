@@ -54,6 +54,13 @@ class PlaybackConnection(
 
     private var controller: MediaController? = null
     private var tickerJob: Job? = null
+    private var connecting = false
+
+    /**
+     * Transport commands triggered before the controller finishes connecting (for example from
+     * a home-screen widget while the app process is cold) are queued and replayed on connect.
+     */
+    private val pendingActions = ArrayDeque<(MediaController) -> Unit>()
 
     private val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
@@ -84,21 +91,46 @@ class PlaybackConnection(
     }
 
     private fun connect() {
+        if (connecting || controller != null) return
+        connecting = true
         val token = SessionToken(appContext, ComponentName(appContext, PlaybackService::class.java))
         val future = MediaController.Builder(appContext, token).buildAsync()
         future.addListener(
             {
+                connecting = false
                 runCatching { future.get() }.onSuccess { connected ->
                     controller = connected
                     connected.addListener(listener)
                     refresh()
                     startTicker()
+                    flushPendingActions()
                 }.onFailure {
+                    pendingActions.clear()
                     _playerState.value = PlayerState(connected = false)
                 }
             },
             ContextCompat.getMainExecutor(appContext),
         )
+    }
+
+    private fun flushPendingActions() {
+        val active = controller ?: return
+        while (pendingActions.isNotEmpty()) {
+            runCatching { pendingActions.removeFirst().invoke(active) }
+        }
+        refresh()
+    }
+
+    /** Runs [action] immediately when connected, or queues it until the session is ready. */
+    private fun withController(action: (MediaController) -> Unit) {
+        val active = controller
+        if (active != null) {
+            runCatching { action(active) }
+            refresh()
+        } else {
+            pendingActions.addLast(action)
+            if (!connecting) connect()
+        }
     }
 
     private fun startTicker() {
@@ -201,29 +233,33 @@ class PlaybackConnection(
         refresh()
     }
 
-    fun togglePlayPause() {
-        val active = controller ?: return
+    fun togglePlayPause() = withController { active ->
         if (active.isPlaying) {
             active.pause()
         } else {
             if (active.playbackState == Player.STATE_IDLE) active.prepare()
             if (active.mediaItemCount > 0) active.play()
         }
-        refresh()
     }
 
-    fun next() {
-        val active = controller ?: return
+    fun play() = withController { active ->
+        if (active.playbackState == Player.STATE_IDLE) active.prepare()
+        if (active.mediaItemCount > 0) active.play()
+    }
+
+    fun pause() = withController { active ->
+        active.pause()
+    }
+
+    fun next() = withController { active ->
         val nextIndex = active.nextMediaItemIndex
         if (nextIndex != C.INDEX_UNSET) {
             active.seekTo(nextIndex, 0L)
             active.play()
         }
-        refresh()
     }
 
-    fun previous() {
-        val active = controller ?: return
+    fun previous() = withController { active ->
         if (active.currentPosition > RESTART_THRESHOLD_MS) {
             active.seekTo(0L)
         } else {
@@ -234,7 +270,6 @@ class PlaybackConnection(
                 active.seekTo(0L)
             }
         }
-        refresh()
     }
 
     fun seekTo(positionMs: Long) {
@@ -249,15 +284,13 @@ class PlaybackConnection(
         refresh()
     }
 
-    fun cycleRepeatMode() {
-        val active = controller ?: return
+    fun cycleRepeatMode() = withController { active ->
         active.repeatMode = when (active.repeatMode) {
             Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
             Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
             Player.REPEAT_MODE_ONE -> Player.REPEAT_MODE_OFF
             else -> Player.REPEAT_MODE_OFF
         }
-        refresh()
     }
 
     // ---------------------------------------------------------------------------------------
