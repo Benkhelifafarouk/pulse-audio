@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pulse Audio</string>
+
+    <!-- Common actions -->
+    <string name="action_play">Abspielen</string>
+    <string name="action_pause">Pausieren</string>
+    <string name="action_next">Weiter</string>
+    <string name="action_previous">Zurück</string>
+    <string name="action_shuffle">Zufallswiedergabe</string>
+    <string name="action_repeat">Wiederholen</string>
+    <string name="action_back">Zurück</string>
+    <string name="action_close">Schließen</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_rename">Umbenennen</string>
+    <string name="action_create">Erstellen</string>
+    <string name="action_done">Fertig</string>
+    <string name="action_more">Weitere Optionen</string>
+    <string name="action_settings">Einstellungen</string>
+    <string name="action_import_files">Dateien importieren</string>
+    <string name="action_import_folder">Ordner importieren</string>
+    <string name="action_add_to_playlist">Zu Playlist hinzufügen</string>
+    <string name="action_play_next">Als Nächstes abspielen</string>
+    <string name="action_add_to_queue">Zur Warteschlange hinzufügen</string>
+    <string name="action_remove">Entfernen</string>
+    <string name="action_add_favorite">Zu Lieblingstiteln hinzufügen</string>
+    <string name="action_remove_favorite">Aus Lieblingstiteln entfernen</string>
+    <string name="action_delete_from_device">Vom Gerät löschen</string>
+    <string name="action_retry">Erneut versuchen</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Start</string>
+    <string name="nav_library">Mediathek</string>
+    <string name="nav_search">Suche</string>
+
+    <!-- Metadata fallbacks -->
+    <string name="unknown_artist">Unbekannter Interpret</string>
+    <string name="unknown_album">Unbekanntes Album</string>
+    <string name="various_artists">Verschiedene Interpreten</string>
+    <string name="content_album_art">Cover von %1$s</string>
+
+    <!-- Home -->
+    <string name="home_greeting_morning">Guten Morgen</string>
+    <string name="home_greeting_afternoon">Guten Tag</string>
+    <string name="home_greeting_evening">Guten Abend</string>
+    <string name="home_subtitle">Deine Musik. Offline. Privat.</string>
+    <string name="home_smart_mixes">Intelligente Mixes</string>
+    <string name="home_your_playlists">Deine Playlists</string>
+    <string name="home_see_all">Alle ansehen</string>
+    <string name="home_new_playlist">Neue Playlist</string>
+    <string name="home_recently_added">Zuletzt hinzugefügt</string>
+    <string name="home_empty_title">In deiner Mediathek ist es still</string>
+    <string name="home_empty_body">Importiere MP3-, M4A-, OGG-, FLAC- oder WAV-Dateien. Sie werden in den privaten App-Speicher kopiert und erscheinen nicht in Google Files oder deiner Galerie.</string>
+    <string name="home_importing">Wird importiert…</string>
+    <string name="home_no_playlists">Noch keine Playlists. Erstelle eine für eine Stimmung, den Arbeitsweg oder ein Lieblingsalbum.</string>
+    <string name="home_songs_heading">Titel</string>
+
+    <!-- Smart buckets -->
+    <string name="smart_recently_added">Zuletzt hinzugefügt</string>
+    <string name="smart_recently_added_desc">Neue Importe, neueste zuerst</string>
+    <string name="smart_favorites">Lieblingstitel</string>
+    <string name="smart_favorites_desc">Alles, was du mit Herz markiert hast</string>
+    <string name="smart_most_played">Am häufigsten gehört</string>
+    <string name="smart_most_played_desc">Deine Dauerbrenner</string>
+    <string name="smart_recently_played">Zuletzt gehört</string>
+    <string name="smart_recently_played_desc">Wieder in Rotation</string>
+    <string name="smart_needs_attention">Prüfung nötig</string>
+    <string name="smart_needs_attention_desc">Titel mit fehlenden oder unlesbaren Tags</string>
+    <string name="smart_empty">Hier ist noch nichts. Titel erscheinen automatisch, sobald du importierst und hörst.</string>
+    <string name="smart_empty_attention">Alle Titel haben saubere, lesbare Metadaten. Sehr gut.</string>
+
+    <!-- Library -->
+    <string name="library_title">Deine Mediathek</string>
+    <string name="library_tab_songs">Titel</string>
+    <string name="library_tab_albums">Alben</string>
+    <string name="library_tab_artists">Interpreten</string>
+    <string name="library_tab_playlists">Playlists</string>
+    <string name="library_filter_hint">Titel filtern</string>
+    <string name="library_empty_songs">Noch keine Titel. Importiere Dateien oder einen Ordner, um zu starten.</string>
+    <string name="library_empty_albums">Alben erscheinen hier, sobald du Musik importierst.</string>
+    <string name="library_empty_artists">Interpreten erscheinen hier, sobald du Musik importierst.</string>
+    <string name="library_empty_playlists">Noch keine Playlists. Tippe auf „Neue Playlist“, um deine erste zu erstellen.</string>
+    <string name="library_album_subtitle">%1$s · %2$d Titel</string>
+    <string name="library_artist_subtitle">%1$d Titel · %2$d Alben</string>
+
+    <!-- Search -->
+    <string name="search_title">Suche</string>
+    <string name="search_hint">Titel, Interpreten, Alben</string>
+    <string name="search_prompt_title">Finde etwas zum Abspielen</string>
+    <string name="search_prompt_body">Durchsuche deine Offline-Mediathek nach Titel, Interpret oder Album.</string>
+    <string name="search_no_results">Keine Treffer für „%1$s“</string>
+    <string name="search_section_songs">Titel</string>
+    <string name="search_section_playlists">Playlists</string>
+
+    <!-- Playlists -->
+    <string name="playlist_new_title">Neue Playlist</string>
+    <string name="playlist_name_hint">Playlist-Name</string>
+    <string name="playlist_name_required">Gib einen Namen ein</string>
+    <string name="playlist_rename_title">Playlist umbenennen</string>
+    <string name="playlist_delete_title">Playlist löschen?</string>
+    <string name="playlist_delete_message">„%1$s“ wird entfernt. Deine Audiodateien bleiben unangetastet.</string>
+    <string name="playlist_created">Playlist erstellt</string>
+    <string name="playlist_deleted">Playlist gelöscht</string>
+    <string name="playlist_renamed">Playlist umbenannt</string>
+    <string name="playlist_empty_title">Diese Playlist ist leer</string>
+    <string name="playlist_empty_body">Füge Titel aus deiner Mediathek über das Menü an einem Titel hinzu.</string>
+    <string name="playlist_added_to">Zu %1$s hinzugefügt</string>
+    <string name="playlist_already_added">Bereits in %1$s</string>
+    <string name="playlist_add_track_title">Zu Playlist hinzufügen</string>
+    <string name="playlist_create_and_add">Neue Playlist erstellen und Titel hinzufügen</string>
+    <string name="playlist_no_playlists">Noch keine Playlists. Erstelle unten eine.</string>
+
+    <!-- Track options -->
+    <string name="track_delete_title">Vom Gerät löschen?</string>
+    <string name="track_delete_message">„%1$s“ wird aus Pulse Audio entfernt und die private Kopie gelöscht. Das lässt sich nicht rückgängig machen.</string>
+    <string name="track_deleted">Titel gelöscht</string>
+    <string name="track_favorite_added">Zu Lieblingstiteln hinzugefügt</string>
+    <string name="track_favorite_removed">Aus Lieblingstiteln entfernt</string>
+    <string name="track_play_next_done">Wird als Nächstes abgespielt</string>
+    <string name="track_added_to_queue">Zur Warteschlange hinzugefügt</string>
+    <string name="track_removed_from_playlist">Aus Playlist entfernt</string>
+
+    <!-- Import -->
+    <string name="import_result_title">Import abgeschlossen</string>
+    <string name="import_summary">%1$d importiert · %2$d übersprungen · %3$d fehlgeschlagen</string>
+    <string name="import_duplicates_title">Bereits in deiner Mediathek</string>
+    <plurals name="import_duplicates_message">
+        <item quantity="one">%1$d der ausgewählten Dateien ist bereits in deiner Mediathek. Trotzdem importieren?</item>
+        <item quantity="other">%1$d der ausgewählten Dateien sind bereits in deiner Mediathek. Trotzdem importieren?</item>
+    </plurals>
+    <string name="import_skip_duplicates">Duplikate überspringen</string>
+    <string name="import_keep_duplicates">Kopien behalten</string>
+    <string name="import_no_audio_files">Keine unterstützten Audiodateien gefunden. Verwende MP3, M4A, OGG, FLAC oder WAV.</string>
+    <string name="import_progress">Wird in den privaten Speicher kopiert…</string>
+    <string name="import_failed_line">%1$s — %2$s</string>
+    <string name="import_failure_unreadable">Datei konnte nicht gelesen werden</string>
+    <string name="import_failure_copy">Datei konnte nicht kopiert werden</string>
+
+    <!-- Player -->
+    <string name="player_now_playing">Aktuelle Wiedergabe</string>
+    <string name="player_up_next">Als Nächstes</string>
+    <string name="player_queue_title">Warteschlange</string>
+    <string name="player_queue_empty">Nichts in der Warteschlange. Spiele einen Titel ab oder nutze „Zur Warteschlange hinzufügen“.</string>
+    <string name="player_queue_position">%1$d von %2$d</string>
+    <string name="player_remove_from_queue">Aus Warteschlange entfernen</string>
+    <string name="player_move_up">Nach oben</string>
+    <string name="player_move_down">Nach unten</string>
+    <string name="player_sleep_timer">Sleep-Timer</string>
+    <string name="player_sound">Klang</string>
+    <string name="player_playback_error">Diese Datei konnte nicht abgespielt werden. Sie ist möglicherweise beschädigt oder nicht unterstützt.</string>
+
+    <!-- Sleep timer -->
+    <string name="sleep_timer_title">Sleep-Timer</string>
+    <string name="sleep_timer_off">Aus</string>
+    <string name="sleep_timer_minutes">%1$d Min.</string>
+    <string name="sleep_timer_end_of_track">Am Ende des aktuellen Titels</string>
+    <string name="sleep_timer_remaining">noch %1$s</string>
+    <string name="sleep_timer_ends_track">Pausiert, wenn dieser Titel endet</string>
+    <string name="sleep_timer_cancel">Timer ausschalten</string>
+
+    <!-- Audio & safety -->
+    <string name="audio_sheet_title">Klang &amp; Sicherheit</string>
+    <string name="audio_safety_title">Lautstärkesicherheit</string>
+    <string name="audio_safety_body">Ein integrierter Limiter und sanfte Kompression schützen vor plötzlichen lauten Spitzen.</string>
+    <string name="audio_profile_title">Klangprofil</string>
+    <string name="audio_profile_flat">Ausgewogen</string>
+    <string name="audio_profile_flat_desc">Klare Wiedergabe mit Limiter-Schutz</string>
+    <string name="audio_profile_night">Nacht</string>
+    <string name="audio_profile_night_desc">Ruhigere Dynamik für spätes Hören</string>
+    <string name="audio_profile_voice">Stimme</string>
+    <string name="audio_profile_voice_desc">Klarere Sprache für Podcasts und Hörbücher</string>
+    <string name="audio_profile_warm">Warm</string>
+    <string name="audio_profile_warm_desc">Runde Bässe und weiche Höhen</string>
+    <string name="audio_profile_bass">Tiefer Bass</string>
+    <string name="audio_profile_bass_desc">Mehr Druck im Bass ohne Übersteuerung</string>
+    <string name="audio_safety_unsupported">Dieses Gerät stellt DynamicsProcessing nicht bereit. Die Wiedergabe läuft mit den System-Audioeinstellungen weiter.</string>
+    <string name="audio_safety_active">Schutz aktiv</string>
+    <string name="audio_safety_inactive">Schutz aus</string>
+    <string name="audio_safety_waiting">Startet mit der Wiedergabe</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_appearance">Darstellung</string>
+    <string name="settings_dynamic_accent">Cover-Farben</string>
+    <string name="settings_dynamic_accent_desc">Player und Akzente mit Farben des aktuellen Covers einfärben</string>
+    <string name="settings_language">Sprache</string>
+    <string name="settings_language_system">Systemstandard</string>
+    <string name="settings_language_english">Englisch</string>
+    <string name="settings_language_arabic">Arabisch</string>
+    <string name="settings_language_german">Deutsch</string>
+    <string name="settings_audio">Audio &amp; Sicherheit</string>
+    <string name="settings_audio_profile">Standard-Klangprofil</string>
+    <string name="settings_safety_toggle">Lautstärkesicherheit</string>
+    <string name="settings_storage">Privater Speicher</string>
+    <string name="settings_storage_used">%1$s belegt durch %2$d Titel</string>
+    <string name="settings_storage_note">Audio liegt im app-privaten Speicher (filesDir/music). Es werden keine MediaStore-Kopien erstellt, daher bleiben Dateien aus Google Files, Galerie und anderen Medien-Apps heraus.</string>
+    <string name="settings_privacy">Datenschutz</string>
+    <string name="settings_privacy_no_network">Keine Internet-Berechtigung</string>
+    <string name="settings_privacy_no_network_desc">Pulse Audio kann nicht nach Hause telefonieren, keine Werbung zeigen und keine Analysen ausführen.</string>
+    <string name="settings_privacy_no_account">Kein Konto</string>
+    <string name="settings_privacy_no_account_desc">Alles funktioniert offline ohne Anmeldung.</string>
+    <string name="settings_cloud_sync">Cloud-Synchronisierung</string>
+    <string name="settings_cloud_sync_desc">Nicht in Phase 1 enthalten. Die Sync-Schnittstelle ist für eine spätere, optionale Google-Drive-Phase vorbereitet.</string>
+    <string name="settings_about">Über</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_license">Open-Source-Lizenz</string>
+    <string name="settings_license_desc">Pulse Audio ist eigener Code unter der MIT-Lizenz. Bibliotheken von Drittanbietern behalten ihre eigenen Lizenzen.</string>
+
+    <!-- Notification -->
+    <string name="notification_channel_name">Wiedergabe</string>
+    <string name="notification_channel_description">Wiedergabesteuerung für Pulse Audio</string>
+
+    <!-- Plurals -->
+    <plurals name="track_count">
+        <item quantity="one">%1$d Titel</item>
+        <item quantity="other">%1$d Titel</item>
+    </plurals>
+    <plurals name="song_count">
+        <item quantity="one">%1$d Song</item>
+        <item quantity="other">%1$d Songs</item>
+    </plurals>
+</resources>

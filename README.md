@@ -1,0 +1,165 @@
+# Pulse Audio
+
+**Version:** `0.1.0-mvp` (Phase 1) · **License:** MIT · **Package:** `com.pulseaudio.app`
+
+Pulse Audio is a standalone, offline-first Android music player: a private, ad-free, account-free
+home for the audio files you already own. Phase 1 focuses on a rock-solid local experience —
+import music into the app's private storage, browse and play it, and keep it invisible to media
+scanners, Google Files, and gallery apps.
+
+> **No internet permission.** The app does not request `INTERNET`, contains no ads, no analytics,
+> no telemetry, no account system, and no Google Drive integration. Everything works on-device.
+
+---
+
+## Phase 1 feature set
+
+### Private, isolated storage
+- Import one or many files through the system **Storage Access Framework** picker
+  (`MP3`, `M4A`, `OGG`, `FLAC`, `WAV`), or import an entire folder tree.
+- Every file is **copied** into `context.filesDir/music/` with a generated UUID filename; embedded
+  artwork is extracted, downsampled (max 640 px, JPEG 88), and stored in
+  `context.filesDir/artwork/`.
+- Nothing is written to `MediaStore`, the shared `Music/` folder, or any public directory, so
+  imported music never appears in media scanners or file browsers.
+- Metadata (title, artist, album, duration, artwork) is read with `MediaMetadataRetriever`.
+  Unreadable tags fall back to a cleaned-up filename, the localized "Unknown Artist" label, and a
+  "Added Recently" smart bucket — malformed files never crash the import.
+- **Duplicate detection** uses a SHA-256 fingerprint over normalized title + artist + duration +
+  file size. When duplicates are found you choose per batch: **Skip** or **Keep anyway**.
+- **Delete** removes both the database row and the private files (audio + artwork).
+
+### Playback
+- **Media3 ExoPlayer** running inside a `MediaSessionService`, with a media notification, lock
+  screen / Bluetooth / headset controls, audio-focus handling, and "becoming noisy" auto-pause.
+- Full-screen player with artwork-derived gradient background, seek bar, shuffle, repeat
+  (off / one / all), queue management, and a **sleep timer** (5–60 minutes or end of current
+  track; end-of-track fires on real track transitions, not on queue edits).
+- **Mini-player** docked above the bottom navigation on every screen.
+- **Audio safety** (`AudioSafetyController`): optional `DynamicsProcessing` chain on API 28+
+  with five presets — **Night** (default), **Flat**, **Voice**, **Warm**, **Bass** — including a
+  multi-band compressor and limiter. Gracefully reports unsupported on API 26–27 without
+  affecting playback.
+- Play counts and last-played timestamps are recorded once per actual track start.
+
+### Library & discovery
+- **Home:** time-of-day greeting, smart mix cards, playlist shelf, recently added preview, and
+  an inviting empty state with import actions.
+- **Library:** Songs / Albums / Artists / Playlists tabs, inline search filter, and import menu.
+- **Smart playlists:** Recently Added, Favorites, Most Played, Recently Played, and Needs
+  Attention (tracks with missing metadata or no artwork).
+- **Playlists:** create, rename, delete, add/remove tracks from any track menu.
+- **Search:** instant search across titles, artists, and albums.
+- **Favorites:** one-tap heart from any track row or the player.
+
+### Design & localization
+- Jetpack Compose + Material 3, dark-first Spotify-inspired theme with **dynamic accent colors**
+  extracted from the current track's artwork (can be disabled in Settings).
+- Full string parity in **English**, **Arabic** (complete RTL layout), and **German**.
+  Language can be switched in-app (System / English / العربية / Deutsch) and applies immediately.
+
+---
+
+## Tech stack
+
+| Area | Choice |
+| --- | --- |
+| Language | Kotlin 2.0.21 |
+| UI | Jetpack Compose (BOM 2024.09.03), Material 3, Navigation Compose |
+| Playback | AndroidX Media3 1.4.1 (ExoPlayer + `MediaSessionService`) |
+| Persistence | Room 2.6.1 (schema exported to `app/schemas/`), DataStore Preferences |
+| Images | Coil 2.7.0, AndroidX Palette |
+| Async | Coroutines 1.9.0, StateFlow, ViewModel |
+| Build | AGP 8.5.2, Gradle 8.7, JDK 17, KSP |
+| SDK | `compileSdk` / `targetSdk` 34, `minSdk` 26 |
+
+## Architecture at a glance
+
+```
+app/src/main/java/com/pulseaudio/app/
+├── core/        constants, text utilities, localization
+├── domain/      pure models + repository / safety / sync interfaces
+├── data/        Room database, SAF import pipeline, metadata, private storage, settings
+├── audio/       PlaybackService, PlaybackConnection, SleepTimer, AudioSafetyController
+└── ui/          theme, components, navigation, screens, ViewModels
+```
+
+- **Manual dependency injection** via `AppContainer` on `PulseApplication` (no DI framework).
+- **Room schema is versioned and exported**; `PulseDatabase` never calls
+  `fallbackToDestructiveMigration()`. Future versions must add explicit migrations to
+  `PulseMigrations.ALL`.
+- **Extension points already in place** for later phases:
+  - `CloudSyncRepository` — Phase 1 ships `NoOpCloudSyncRepository` (status `DISABLED`).
+  - `AudioSafetyController` — Phase 1 ships the Media3 `DynamicsProcessing` implementation.
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for module details and data flow, and
+[`docs/ROADMAP.md`](docs/ROADMAP.md) for planned `v0.2.0`+ work.
+
+## Privacy by design
+
+- `AndroidManifest.xml` requests only: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`,
+  `POST_NOTIFICATIONS`, `WAKE_LOCK`. No `INTERNET`, no storage permissions.
+- `allowBackup="false"`, `dataExtractionRules` excludes all data from cloud backup and device
+  transfer, `usesCleartextTraffic="false"`.
+- All imported media lives in the app's private internal storage and is removed with the app.
+
+## Building
+
+### Requirements
+- JDK 17
+- Android SDK Platform 34 and Build-Tools 34.0.0
+- Gradle wrapper included (`./gradlew`)
+
+Create `local.properties` with your SDK path if it is not set via `ANDROID_HOME`:
+
+```properties
+sdk.dir=/path/to/Android/Sdk
+```
+
+### Commands
+
+```bash
+# Debug APK
+./gradlew :app:assembleDebug
+# -> app/build/outputs/apk/debug/app-debug.apk
+
+# Unit tests (23 tests)
+./gradlew :app:testDebugUnitTest
+
+# Android Lint (0 errors; warnings are mostly dependency-update notices)
+./gradlew :app:lintDebug
+
+# Release APK (unsigned; R8 minification enabled)
+./gradlew :app:assembleRelease
+```
+
+Install the debug build on a connected device:
+
+```bash
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+> Release builds are minified and unsigned by default; configure your own signing config before
+> distributing.
+
+## Project layout
+
+```
+pulse-audio/
+├── app/
+│   ├── schemas/                 exported Room schema (v1)
+│   └── src/
+│       ├── main/java/...        app source (core/domain/data/audio/ui)
+│       ├── main/res/            values, values-ar, values-de, drawable, xml
+│       └── test/java/...        23 JVM unit tests
+├── docs/                        architecture, roadmap, checklist
+├── gradle/libs.versions.toml    version catalog
+├── LICENSE                      MIT
+└── README.md
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE). This project is 100% original code. It does not copy, translate,
+or vendor source from any AGPL-licensed project; any third-party UX inspiration is conceptual
+only.

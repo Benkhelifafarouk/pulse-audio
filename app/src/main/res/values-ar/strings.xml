@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pulse Audio</string>
+
+    <!-- Common actions -->
+    <string name="action_play">تشغيل</string>
+    <string name="action_pause">إيقاف مؤقت</string>
+    <string name="action_next">التالي</string>
+    <string name="action_previous">السابق</string>
+    <string name="action_shuffle">عشوائي</string>
+    <string name="action_repeat">تكرار</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_rename">إعادة تسمية</string>
+    <string name="action_create">إنشاء</string>
+    <string name="action_done">تم</string>
+    <string name="action_more">المزيد من الخيارات</string>
+    <string name="action_settings">الإعدادات</string>
+    <string name="action_import_files">استيراد ملفات</string>
+    <string name="action_import_folder">استيراد مجلد</string>
+    <string name="action_add_to_playlist">إضافة إلى قائمة تشغيل</string>
+    <string name="action_play_next">تشغيل التالي</string>
+    <string name="action_add_to_queue">إضافة إلى قائمة الانتظار</string>
+    <string name="action_remove">إزالة</string>
+    <string name="action_add_favorite">إضافة إلى الأغاني المفضلة</string>
+    <string name="action_remove_favorite">إزالة من الأغاني المفضلة</string>
+    <string name="action_delete_from_device">حذف من الجهاز</string>
+    <string name="action_retry">إعادة المحاولة</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_library">المكتبة</string>
+    <string name="nav_search">البحث</string>
+
+    <!-- Metadata fallbacks -->
+    <string name="unknown_artist">فنان غير معروف</string>
+    <string name="unknown_album">ألبوم غير معروف</string>
+    <string name="various_artists">فنانون متعددون</string>
+    <string name="content_album_art">غلاف ألبوم %1$s</string>
+
+    <!-- Home -->
+    <string name="home_greeting_morning">صباح الخير</string>
+    <string name="home_greeting_afternoon">طاب نهارك</string>
+    <string name="home_greeting_evening">مساء الخير</string>
+    <string name="home_subtitle">موسيقاك. دون اتصال. بخصوصية.</string>
+    <string name="home_smart_mixes">خلطات ذكية</string>
+    <string name="home_your_playlists">قوائم التشغيل</string>
+    <string name="home_see_all">عرض الكل</string>
+    <string name="home_new_playlist">قائمة تشغيل جديدة</string>
+    <string name="home_recently_added">أُضيفت مؤخرًا</string>
+    <string name="home_empty_title">مكتبتك هادئة</string>
+    <string name="home_empty_body">استورد ملفات MP3 أو M4A أو OGG أو FLAC أو WAV. تُنسخ إلى مساحة تخزين خاصة بالتطبيق ولا تظهر في Google Files أو معرض الصور.</string>
+    <string name="home_importing">جارٍ الاستيراد…</string>
+    <string name="home_no_playlists">لا توجد قوائم تشغيل بعد. أنشئ واحدة لمزاج أو رحلة أو ألبوم مفضل.</string>
+    <string name="home_songs_heading">الأغاني</string>
+
+    <!-- Smart buckets -->
+    <string name="smart_recently_added">أُضيفت مؤخرًا</string>
+    <string name="smart_recently_added_desc">أحدث الاستيرادات أولًا</string>
+    <string name="smart_favorites">الأغاني المفضلة</string>
+    <string name="smart_favorites_desc">كل ما أضفته إلى المفضلة</string>
+    <string name="smart_most_played">الأكثر تشغيلًا</string>
+    <string name="smart_most_played_desc">ما تعيد تشغيله دائمًا</string>
+    <string name="smart_recently_played">شُغّلت مؤخرًا</string>
+    <string name="smart_recently_played_desc">عادت إلى الدوران</string>
+    <string name="smart_needs_attention">تحتاج إلى انتباه</string>
+    <string name="smart_needs_attention_desc">مقاطع ببيانات وصفية ناقصة أو غير مقروءة</string>
+    <string name="smart_empty">لا شيء هنا بعد. تظهر المقاطع تلقائيًا عند الاستيراد والاستماع.</string>
+    <string name="smart_empty_attention">كل المقاطع لديها بيانات وصفية سليمة. رائع.</string>
+
+    <!-- Library -->
+    <string name="library_title">مكتبتك</string>
+    <string name="library_tab_songs">الأغاني</string>
+    <string name="library_tab_albums">الألبومات</string>
+    <string name="library_tab_artists">الفنانون</string>
+    <string name="library_tab_playlists">قوائم التشغيل</string>
+    <string name="library_filter_hint">تصفية الأغاني</string>
+    <string name="library_empty_songs">لا توجد أغانٍ بعد. استورد ملفات أو مجلدًا للبدء.</string>
+    <string name="library_empty_albums">ستظهر الألبومات هنا بعد استيراد الموسيقى.</string>
+    <string name="library_empty_artists">سيظهر الفنانون هنا بعد استيراد الموسيقى.</string>
+    <string name="library_empty_playlists">لا توجد قوائم تشغيل بعد. اضغط «قائمة تشغيل جديدة» لإنشاء أولى قوائمك.</string>
+    <string name="library_album_subtitle">%1$s · %2$d من الأغاني</string>
+    <string name="library_artist_subtitle">%1$d من الأغاني · %2$d من الألبومات</string>
+
+    <!-- Search -->
+    <string name="search_title">البحث</string>
+    <string name="search_hint">الأغاني والفنانون والألبومات</string>
+    <string name="search_prompt_title">ابحث عما تشغّله</string>
+    <string name="search_prompt_body">ابحث في مكتبتك دون اتصال حسب الأغنية أو الفنان أو الألبوم.</string>
+    <string name="search_no_results">لا نتائج لـ «%1$s»</string>
+    <string name="search_section_songs">الأغاني</string>
+    <string name="search_section_playlists">قوائم التشغيل</string>
+
+    <!-- Playlists -->
+    <string name="playlist_new_title">قائمة تشغيل جديدة</string>
+    <string name="playlist_name_hint">اسم قائمة التشغيل</string>
+    <string name="playlist_name_required">أدخل اسمًا</string>
+    <string name="playlist_rename_title">إعادة تسمية قائمة التشغيل</string>
+    <string name="playlist_delete_title">حذف قائمة التشغيل؟</string>
+    <string name="playlist_delete_message">ستُزال «%1$s». ستبقى ملفاتك الصوتية كما هي.</string>
+    <string name="playlist_created">تم إنشاء قائمة التشغيل</string>
+    <string name="playlist_deleted">تم حذف قائمة التشغيل</string>
+    <string name="playlist_renamed">تمت إعادة التسمية</string>
+    <string name="playlist_empty_title">قائمة التشغيل فارغة</string>
+    <string name="playlist_empty_body">أضف أغاني من مكتبتك عبر قائمة الخيارات في أي مقطع.</string>
+    <string name="playlist_added_to">أُضيفت إلى %1$s</string>
+    <string name="playlist_already_added">موجودة بالفعل في %1$s</string>
+    <string name="playlist_add_track_title">إضافة إلى قائمة تشغيل</string>
+    <string name="playlist_create_and_add">قائمة جديدة وإضافة المقطع</string>
+    <string name="playlist_no_playlists">لا توجد قوائم تشغيل بعد. أنشئ واحدة أدناه.</string>
+
+    <!-- Track options -->
+    <string name="track_delete_title">حذف من الجهاز؟</string>
+    <string name="track_delete_message">سيُزال «%1$s» من Pulse Audio وستُحذف نسخته الخاصة. لا يمكن التراجع عن ذلك.</string>
+    <string name="track_deleted">تم حذف المقطع</string>
+    <string name="track_favorite_added">أُضيف إلى الأغاني المفضلة</string>
+    <string name="track_favorite_removed">أُزيل من الأغاني المفضلة</string>
+    <string name="track_play_next_done">سيُشغّل التالي</string>
+    <string name="track_added_to_queue">أُضيف إلى قائمة الانتظار</string>
+    <string name="track_removed_from_playlist">أُزيل من قائمة التشغيل</string>
+
+    <!-- Import -->
+    <string name="import_result_title">اكتمل الاستيراد</string>
+    <string name="import_summary">تم استيراد %1$d · تم تخطي %2$d · فشل %3$d</string>
+    <string name="import_duplicates_title">موجود بالفعل في مكتبتك</string>
+    <plurals name="import_duplicates_message">
+        <item quantity="zero">الملفات المحددة موجودة بالفعل في مكتبتك. هل تريد استيرادها على أي حال؟</item>
+        <item quantity="one">%1$d من الملفات المحددة موجود بالفعل في مكتبتك. هل تريد استيراده على أي حال؟</item>
+        <item quantity="two">%1$d من الملفات المحددة موجودان بالفعل في مكتبتك. هل تريد استيرادهما على أي حال؟</item>
+        <item quantity="few">%1$d من الملفات المحددة موجودة بالفعل في مكتبتك. هل تريد استيرادها على أي حال؟</item>
+        <item quantity="many">%1$d من الملفات المحددة موجودًا بالفعل في مكتبتك. هل تريد استيرادها على أي حال؟</item>
+        <item quantity="other">%1$d من الملفات المحددة موجودة بالفعل في مكتبتك. هل تريد استيرادها على أي حال؟</item>
+    </plurals>
+    <string name="import_skip_duplicates">تخطي المكرر</string>
+    <string name="import_keep_duplicates">استيراد النسخ</string>
+    <string name="import_no_audio_files">لم يتم العثور على ملفات صوتية مدعومة. استخدم MP3 أو M4A أو OGG أو FLAC أو WAV.</string>
+    <string name="import_progress">جارٍ النسخ إلى التخزين الخاص…</string>
+    <string name="import_failed_line">%1$s — %2$s</string>
+    <string name="import_failure_unreadable">تعذّرت قراءة هذا الملف</string>
+    <string name="import_failure_copy">تعذّر نسخ هذا الملف</string>
+
+    <!-- Player -->
+    <string name="player_now_playing">يُشغّل الآن</string>
+    <string name="player_up_next">التالي</string>
+    <string name="player_queue_title">قائمة الانتظار</string>
+    <string name="player_queue_empty">لا شيء في قائمة الانتظار. شغّل أغنية أو استخدم «إضافة إلى قائمة الانتظار».</string>
+    <string name="player_queue_position">%1$d من %2$d</string>
+    <string name="player_remove_from_queue">إزالة من قائمة الانتظار</string>
+    <string name="player_move_up">نقل لأعلى</string>
+    <string name="player_move_down">نقل لأسفل</string>
+    <string name="player_sleep_timer">مؤقت النوم</string>
+    <string name="player_sound">الصوت</string>
+    <string name="player_playback_error">تعذّر تشغيل هذا الملف. قد يكون تالفًا أو غير مدعوم.</string>
+
+    <!-- Sleep timer -->
+    <string name="sleep_timer_title">مؤقت النوم</string>
+    <string name="sleep_timer_off">إيقاف</string>
+    <string name="sleep_timer_minutes">%1$d دقيقة</string>
+    <string name="sleep_timer_end_of_track">عند انتهاء المقطع الحالي</string>
+    <string name="sleep_timer_remaining">متبقٍ %1$s</string>
+    <string name="sleep_timer_ends_track">يتوقف مؤقتًا عند انتهاء هذا المقطع</string>
+    <string name="sleep_timer_cancel">إيقاف المؤقت</string>
+
+    <!-- Audio & safety -->
+    <string name="audio_sheet_title">الصوت والأمان</string>
+    <string name="audio_safety_title">أمان مستوى الصوت</string>
+    <string name="audio_safety_body">محدّد مدمج وضغط لطيف يحميان من الارتفاعات المفاجئة في الصوت.</string>
+    <string name="audio_profile_title">ملف الصوت</string>
+    <string name="audio_profile_flat">متوازن</string>
+    <string name="audio_profile_flat_desc">تشغيل نقي مع حماية المحدّد</string>
+    <string name="audio_profile_night">ليلي</string>
+    <string name="audio_profile_night_desc">ديناميكيات أهدأ للاستماع ليلًا</string>
+    <string name="audio_profile_voice">كلام</string>
+    <string name="audio_profile_voice_desc">وضوح أعلى للبودكاست والكتب الصوتية</string>
+    <string name="audio_profile_warm">دافئ</string>
+    <string name="audio_profile_warm_desc">جهير مستدير ونغمات عالية ناعمة</string>
+    <string name="audio_profile_bass">باس عميق</string>
+    <string name="audio_profile_bass_desc">دفع إضافي للترددات المنخفضة دون تشويه</string>
+    <string name="audio_safety_unsupported">لا يتيح هذا الجهاز DynamicsProcessing. يستمر التشغيل بإعدادات صوت النظام.</string>
+    <string name="audio_safety_active">الحماية مفعّلة</string>
+    <string name="audio_safety_inactive">الحماية متوقفة</string>
+    <string name="audio_safety_waiting">يبدأ مع التشغيل</string>
+
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_appearance">المظهر</string>
+    <string name="settings_dynamic_accent">ألوان غلاف الألبوم</string>
+    <string name="settings_dynamic_accent_desc">تلوين المشغّل واللمسات البارزة بألوان الغلاف الحالي</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_language_system">لغة النظام</string>
+    <string name="settings_language_english">الإنجليزية</string>
+    <string name="settings_language_arabic">العربية</string>
+    <string name="settings_language_german">الألمانية</string>
+    <string name="settings_audio">الصوت والأمان</string>
+    <string name="settings_audio_profile">ملف الصوت الافتراضي</string>
+    <string name="settings_safety_toggle">أمان مستوى الصوت</string>
+    <string name="settings_storage">التخزين الخاص</string>
+    <string name="settings_storage_used">تم استخدام %1$s بواسطة %2$d من المقاطع</string>
+    <string name="settings_storage_note">تعيش الموسيقى في تخزين خاص بالتطبيق (filesDir/music). لا تُنشأ نسخ في MediaStore، لذا تبقى الملفات خارج Google Files والمعرض وتطبيقات الوسائط الأخرى.</string>
+    <string name="settings_privacy">الخصوصية</string>
+    <string name="settings_privacy_no_network">بلا إذن إنترنت</string>
+    <string name="settings_privacy_no_network_desc">لا يستطيع Pulse Audio الاتصال بالخارج أو عرض إعلانات أو تشغيل تحليلات.</string>
+    <string name="settings_privacy_no_account">بلا حساب</string>
+    <string name="settings_privacy_no_account_desc">كل شيء يعمل دون اتصال ومن دون تسجيل دخول.</string>
+    <string name="settings_cloud_sync">المزامنة السحابية</string>
+    <string name="settings_cloud_sync_desc">غير مضمّنة في المرحلة 1. واجهة المزامنة جاهزة لمرحلة مستقبلية اختيارية مع Google Drive.</string>
+    <string name="settings_about">حول</string>
+    <string name="settings_version">الإصدار %1$s</string>
+    <string name="settings_license">ترخيص المصدر المفتوح</string>
+    <string name="settings_license_desc">Pulse Audio شيفرة أصلية صادرة بموجب ترخيص MIT. تحتفظ المكتبات الخارجية بتراخيصها.</string>
+
+    <!-- Notification -->
+    <string name="notification_channel_name">التشغيل</string>
+    <string name="notification_channel_description">عناصر التحكم بتشغيل Pulse Audio</string>
+
+    <!-- Plurals -->
+    <plurals name="track_count">
+        <item quantity="zero">لا مقاطع</item>
+        <item quantity="one">مقطع واحد</item>
+        <item quantity="two">مقطعان</item>
+        <item quantity="few">%1$d مقاطع</item>
+        <item quantity="many">%1$d مقطعًا</item>
+        <item quantity="other">%1$d مقطع</item>
+    </plurals>
+    <plurals name="song_count">
+        <item quantity="zero">لا أغانٍ</item>
+        <item quantity="one">أغنية واحدة</item>
+        <item quantity="two">أغنيتان</item>
+        <item quantity="few">%1$d أغانٍ</item>
+        <item quantity="many">%1$d أغنية</item>
+        <item quantity="other">%1$d أغنية</item>
+    </plurals>
+</resources>
