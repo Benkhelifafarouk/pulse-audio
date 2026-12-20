@@ -41,6 +41,8 @@
 - [x] `:app:assembleDebug` — BUILD SUCCESSFUL (`app/build/outputs/apk/debug/app-debug.apk`).
 - [x] `:app:testDebugUnitTest` — 23 tests, 0 failures.
 - [x] `:app:lintDebug` — 0 errors (72 warnings, mostly dependency-update notices).
+- [x] `:app:assembleRelease` — BUILD SUCCESSFUL with R8 minification and release lint vital
+      (`app/build/outputs/apk/release/app-release-unsigned.apk`, ~4.2 MB).
 - [ ] Manual on-device UI/audio test — not possible in this environment (no emulator/device);
       see "Known verification gaps" below.
 
@@ -48,5 +50,4 @@
 - No emulator or physical device was available: UI rendering, RTL layout in Arabic, SAF picker
   flows, notification controls, and `DynamicsProcessing` audio output were not exercised at
   runtime.
-- Release build is unsigned and uses the default debug-like signing absence; configure signing
-  before distribution.
+- Release APK is unsigned; configure a signing config before distribution.
