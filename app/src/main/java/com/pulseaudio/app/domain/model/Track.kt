@@ -23,7 +23,13 @@ data class Track(
     val playCount: Int = 0,
     val lastPlayedAt: Long? = null,
     val missingMetadata: Boolean = false,
+    /** Optional per-track gain trim in dB (<= 0). 0 means no extra trim. */
+    val gainDb: Float = 0f,
 ) {
     val hasArtwork: Boolean get() = artworkFileName != null
     val isPlayable: Boolean get() = durationMs > 0L
+
+    /** Linear volume multiplier for this track's optional trim. */
+    val gainVolume: Float
+        get() = if (gainDb == 0f) 1f else Math.pow(10.0, gainDb.coerceIn(-24f, 0f) / 20.0).toFloat()
 }

@@ -40,7 +40,8 @@
             </intent-filter>
         </service>
 
-        <!-- Home-screen playback widget: Play, Pause, toggle, Previous, Next, Repeat. -->
+        <!-- Home-screen playback widget: artwork, title/artist, Previous, Play/Pause, Next, Repeat,
+             plus quick Night/Stealth, sleep-timer and trim chips. -->
         <receiver
             android:name=".widget.PulseWidgetProvider"
             android:exported="true"

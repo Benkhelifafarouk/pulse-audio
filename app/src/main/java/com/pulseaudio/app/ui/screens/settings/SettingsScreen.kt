@@ -63,10 +63,11 @@ import com.pulseaudio.app.domain.audio.AudioProfile
 import com.pulseaudio.app.ui.components.SubtleDivider
 import com.pulseaudio.app.ui.components.audioProfileDescription
 import com.pulseaudio.app.ui.components.audioProfileTitle
+import com.pulseaudio.app.ui.components.audioSafetyStatusColor
+import com.pulseaudio.app.ui.components.audioSafetyStatusDetail
 import com.pulseaudio.app.ui.components.audioSafetyStatusText
 import com.pulseaudio.app.ui.theme.PulseBlack
 import com.pulseaudio.app.ui.theme.PulseSurface
-import com.pulseaudio.app.ui.theme.PulseWarning
 
 @Composable
 fun SettingsScreen(
@@ -133,12 +134,7 @@ fun SettingsScreen(
             SettingsSectionTitle(stringResource(R.string.settings_audio))
         }
         item(key = "audio_card") {
-            val statusColor = when {
-                !state.safety.supported -> PulseWarning
-                !state.safety.enabled -> MaterialTheme.colorScheme.onSurfaceVariant
-                state.safety.effectReady -> MaterialTheme.colorScheme.primary
-                else -> PulseWarning
-            }
+            val statusColor = audioSafetyStatusColor(state.safety)
             SettingsCard {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -154,13 +150,13 @@ fun SettingsScreen(
                             Text(
                                 text = audioSafetyStatusText(state.safety),
                                 style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
                                 color = statusColor,
                             )
                         }
                         Switch(
                             checked = state.safety.enabled,
                             onCheckedChange = viewModel::setSafetyEnabled,
-                            enabled = state.safety.supported,
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                                 checkedTrackColor = MaterialTheme.colorScheme.primary,
@@ -169,7 +165,7 @@ fun SettingsScreen(
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = stringResource(R.string.audio_safety_body),
+                        text = audioSafetyStatusDetail(state.safety),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

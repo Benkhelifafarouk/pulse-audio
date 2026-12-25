@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,6 +28,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.WbSunny
@@ -69,6 +71,8 @@ import com.pulseaudio.app.ui.components.DeviceAudioBar
 import com.pulseaudio.app.ui.components.TrackArtwork
 import com.pulseaudio.app.ui.components.audioProfileDescription
 import com.pulseaudio.app.ui.components.audioProfileTitle
+import com.pulseaudio.app.ui.components.audioSafetyStatusColor
+import com.pulseaudio.app.ui.components.audioSafetyStatusDetail
 import com.pulseaudio.app.ui.components.audioSafetyStatusText
 import com.pulseaudio.app.ui.theme.PulseSurface
 import com.pulseaudio.app.ui.theme.PulseSurfaceHigh
@@ -92,6 +96,7 @@ fun QueueSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(bottom = 20.dp),
         ) {
             Text(
@@ -252,6 +257,7 @@ fun SleepTimerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(bottom = 24.dp),
         ) {
             Text(
@@ -352,12 +358,7 @@ fun SoundSheet(
     onToggleEnabled: (Boolean) -> Unit,
     onSelectProfile: (AudioProfile) -> Unit,
 ) {
-    val statusColor = when {
-        !safety.supported -> PulseWarning
-        !safety.enabled -> MaterialTheme.colorScheme.onSurfaceVariant
-        safety.effectReady -> MaterialTheme.colorScheme.primary
-        else -> PulseWarning
-    }
+    val statusColor = audioSafetyStatusColor(safety)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -368,6 +369,7 @@ fun SoundSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
                 .padding(bottom = 28.dp),
         ) {
             Text(
@@ -402,13 +404,15 @@ fun SoundSheet(
                             Text(
                                 text = audioSafetyStatusText(safety),
                                 style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
                                 color = statusColor,
+                                maxLines = 2,
+                                softWrap = true,
                             )
                         }
                         Switch(
                             checked = safety.enabled,
                             onCheckedChange = onToggleEnabled,
-                            enabled = safety.supported,
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                                 checkedTrackColor = MaterialTheme.colorScheme.primary,
@@ -417,7 +421,7 @@ fun SoundSheet(
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = stringResource(R.string.audio_safety_body),
+                        text = audioSafetyStatusDetail(safety),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -486,7 +490,7 @@ internal fun SheetOptionRow(
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                 color = tint ?: if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (subtitle != null) {
@@ -513,4 +517,5 @@ private fun profileIcon(profile: AudioProfile): ImageVector = when (profile) {
     AudioProfile.NIGHT -> Icons.Rounded.Bedtime
     AudioProfile.STEALTH -> Icons.Rounded.VisibilityOff
     AudioProfile.HEADPHONE_COMFORT -> Icons.Rounded.Headphones
+    AudioProfile.VOICE -> Icons.Rounded.RecordVoiceOver
 }

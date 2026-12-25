@@ -65,6 +65,7 @@ fun MiniPlayer(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 6.dp),
+        // The navigation-bar inset is applied once by the shared bottom bar container.
         shape = RoundedCornerShape(18.dp),
         color = lerp(colors.backgroundTop, PulseSurfaceHigh, 0.45f),
         shadowElevation = 8.dp,

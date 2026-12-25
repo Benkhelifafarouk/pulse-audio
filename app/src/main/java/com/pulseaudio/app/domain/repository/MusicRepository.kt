@@ -85,4 +85,10 @@ interface MusicRepository {
     suspend fun recordPlay(trackId: Long, timestampMs: Long = System.currentTimeMillis())
 
     suspend fun getTrack(trackId: Long): Track?
+
+    /**
+     * Stores a per-track gain trim in dB (clamped to -24..0). It is applied on top of the
+     * audio-safety session gain by the playback service.
+     */
+    suspend fun setTrackGain(trackId: Long, gainDb: Float)
 }

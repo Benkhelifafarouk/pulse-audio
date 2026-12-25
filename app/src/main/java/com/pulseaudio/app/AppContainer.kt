@@ -18,7 +18,7 @@ import com.pulseaudio.app.domain.repository.MusicRepository
 import com.pulseaudio.app.domain.repository.PlaylistRepository
 import com.pulseaudio.app.domain.repository.SettingsRepository
 import com.pulseaudio.app.widget.PulseWidgetProvider
-import com.pulseaudio.app.widget.WidgetSnapshot
+import com.pulseaudio.app.widget.WidgetSnapshotFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -65,21 +65,24 @@ class AppContainer(context: Context) {
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     init {
+        playbackConnection.attachSafetyController(audioSafetyController)
         observeWidgetState()
     }
 
-    /** Keeps home-screen widgets in sync with playback and track metadata. */
+    /**
+     * Keeps home-screen widgets in sync with playback, the current track (metadata, artwork,
+     * trim), the audio-safety profile (Night badge) and the sleep timer.
+     */
     private fun observeWidgetState() {
         appScope.launch {
-            combine(playbackConnection.playerState, musicRepository.tracks) { state, tracks ->
-                val current = state.currentTrackId?.let { id -> tracks.firstOrNull { it.id == id } }
-                WidgetSnapshot(
-                    title = current?.title,
-                    artist = current?.artist,
-                    isPlaying = state.isPlaying,
-                    repeatMode = state.repeatMode,
-                    hasQueue = state.queueTrackIds.isNotEmpty(),
-                )
+            combine(
+                playbackConnection.playerState,
+                musicRepository.tracks,
+                audioSafetyController.state,
+                playbackConnection.sleepTimerState,
+            ) { state, tracks, safety, sleep ->
+                playbackConnection.updateKnownTracks(tracks)
+                WidgetSnapshotFactory.from(state, tracks, safety, sleep)
             }
                 .distinctUntilChanged()
                 .collect { snapshot ->

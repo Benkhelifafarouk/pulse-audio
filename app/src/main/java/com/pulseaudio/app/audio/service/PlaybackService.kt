@@ -16,10 +16,12 @@ import com.pulseaudio.app.MainActivity
 import com.pulseaudio.app.PulseApplication
 import com.pulseaudio.app.R
 import com.pulseaudio.app.core.AppConstants
+import com.pulseaudio.app.domain.model.Track
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
@@ -34,15 +36,36 @@ class PlaybackService : MediaSessionService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var playRecordedForCurrentItem = false
 
+    /** Latest linear gain the safety chain wants on the session. */
+    @Volatile
+    private var safetyVolume: Float = 1f
+
+    /** Latest linear gain of the current track's optional trim. */
+    @Volatile
+    private var trackVolume: Float = 1f
+
+    /** Last observed track list, used to resolve the current track's trim on transitions. */
+    @Volatile
+    private var knownTracks: List<Track> = emptyList()
+
     private val playerListener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             playRecordedForCurrentItem = false
             if (player?.isPlaying == true) recordPlayForCurrentItem()
+            trackVolume = trackGainFor(mediaItem?.mediaId)
+            applySessionVolume()
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             if (isPlaying) recordPlayForCurrentItem()
         }
+    }
+
+    private fun trackGainFor(mediaId: String?): Float {
+        val gainDb = mediaId?.toLongOrNull()
+            ?.let { id -> knownTracks.firstOrNull { it.id == id }?.gainDb }
+            ?: 0f
+        return Math.pow(10.0, gainDb.coerceIn(-24f, 0f) / 20.0).toFloat()
     }
 
     override fun onCreate() {
@@ -88,8 +111,32 @@ class PlaybackService : MediaSessionService() {
             .setSessionActivity(sessionActivity)
             .build()
 
-        // AudioEffect must be created with the same session id ExoPlayer renders through.
+        // Start from the last known safety state, then attach AudioEffects to the exact session
+        // id ExoPlayer renders through.
+        safetyVolume = container.audioSafetyController.state.value.sessionVolume
         container.audioSafetyController.attach(audioSessionId)
+
+        // Explicit session gain attenuation: the safety chain's ceiling always reaches the
+        // player, whether DynamicsProcessing is available or the software fallback is running.
+        applySessionVolume()
+        serviceScope.launch {
+            combine(
+                container.audioSafetyController.state,
+                container.musicRepository.tracks,
+            ) { safety, tracks ->
+                knownTracks = tracks
+                val mediaId = exoPlayer.currentMediaItem?.mediaId
+                safety.sessionVolume to trackGainFor(mediaId)
+            }.collect { (safetyGain, trackGain) ->
+                safetyVolume = safetyGain
+                trackVolume = trackGain
+                applySessionVolume()
+            }
+        }
+    }
+
+    private fun applySessionVolume() {
+        player?.volume = (safetyVolume * trackVolume).coerceIn(0f, 1f)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession

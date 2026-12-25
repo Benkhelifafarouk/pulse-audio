@@ -12,6 +12,7 @@ import com.pulseaudio.app.core.AppConstants
  * Schema history:
  *  - v1 (0.1.0-mvp): tracks, playlists, playlist_tracks.
  *  - v2 (0.2.0): tracks.folderPath for subfolder grouping of SAF tree imports.
+ *  - v3 (0.3.0): tracks.gainDb for optional per-track gain trim applied by the playback service.
  *
  * Rules for future phases:
  *  - Never call fallbackToDestructiveMigration(). Missing migrations must fail loudly.
@@ -24,7 +25,7 @@ import com.pulseaudio.app.core.AppConstants
         PlaylistEntity::class,
         PlaylistTrackEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class PulseDatabase : RoomDatabase() {
@@ -62,5 +63,14 @@ object PulseMigrations {
         }
     }
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2)
+    /**
+     * Adds the per-track gain trim column. Existing rows default to 0 dB (no extra trim).
+     */
+    val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE tracks ADD COLUMN gainDb REAL NOT NULL DEFAULT 0.0")
+        }
+    }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 }

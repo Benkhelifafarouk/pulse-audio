@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -184,7 +185,9 @@ fun PulseApp(container: AppContainer) {
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
                 bottomBar = {
-                    Column {
+                    // One shared inset: the mini-player and the bottom navigation never sit under
+                    // the Android 3-button or gesture navigation bar.
+                    Column(modifier = Modifier.navigationBarsPadding()) {
                         val miniTrack = currentTrack
                         if (showMiniPlayer && miniTrack != null) {
                             val miniColors = rememberArtworkColors(

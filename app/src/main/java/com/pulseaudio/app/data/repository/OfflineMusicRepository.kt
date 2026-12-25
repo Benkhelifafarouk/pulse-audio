@@ -139,6 +139,10 @@ class OfflineMusicRepository(
         trackDao.getById(trackId)?.toDomain()
     }
 
+    override suspend fun setTrackGain(trackId: Long, gainDb: Float) = withContext(ioDispatcher) {
+        trackDao.setGain(trackId, gainDb.coerceIn(MIN_TRACK_GAIN_DB, 0f))
+    }
+
     // ---------------------------------------------------------------------------------------
     // Import internals (always called on ioDispatcher)
     // ---------------------------------------------------------------------------------------
@@ -340,5 +344,6 @@ class OfflineMusicRepository(
 
     private companion object {
         const val MAX_TREE_DOCUMENTS = 5_000
+        const val MIN_TRACK_GAIN_DB = -24f
     }
 }

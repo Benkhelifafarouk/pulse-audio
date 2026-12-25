@@ -12,9 +12,12 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.pulseaudio.app.audio.service.PlaybackService
 import com.pulseaudio.app.data.storage.PrivateStorageManager
+import com.pulseaudio.app.domain.audio.AudioProfile
+import com.pulseaudio.app.domain.audio.AudioSafetyController
 import com.pulseaudio.app.domain.model.Track
 import com.pulseaudio.app.domain.playback.PlayerState
 import com.pulseaudio.app.domain.playback.SleepTimerState
+import com.pulseaudio.app.domain.repository.MusicRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -55,6 +58,14 @@ class PlaybackConnection(
     private var controller: MediaController? = null
     private var tickerJob: Job? = null
     private var connecting = false
+
+    /** Latest library list, used by the widget's trim chip to read the current track's trim. */
+    @Volatile
+    private var latestTracks: List<Track> = emptyList()
+
+    /** Optional audio-safety controller, used by the widget's Night/Stealth quick badge. */
+    @Volatile
+    private var safetyController: AudioSafetyController? = null
 
     /**
      * Transport commands triggered before the controller finishes connecting (for example from
@@ -302,6 +313,45 @@ class PlaybackConnection(
     fun setSleepTimerEndOfTrack() = sleepTimer.setEndOfTrack()
 
     fun cancelSleepTimer() = sleepTimer.cancel()
+
+    /**
+     * Stores an optional per-track gain trim in dB (clamped to -24..0) in the library. The
+     * playback service picks the new value up on the next state emission and re-applies
+     * `ExoPlayer.volume` for the current track.
+     */
+    fun setTrackGain(trackId: Long, gainDb: Float, repository: MusicRepository) {
+        scope.launch { runCatching { repository.setTrackGain(trackId, gainDb) } }
+    }
+
+    /** Feeds the latest library list to the widget helpers. */
+    fun updateKnownTracks(tracks: List<Track>) {
+        latestTracks = tracks
+    }
+
+    /** Most recent known gain trim for [trackId] in dB (0 when unknown). */
+    fun lastKnownTrackGainDb(trackId: Long): Float =
+        latestTracks.firstOrNull { it.id == trackId }?.gainDb ?: 0f
+
+    /** Wires the audio-safety controller for the widget's Night/Stealth quick badge. */
+    fun attachSafetyController(controller: AudioSafetyController) {
+        safetyController = controller
+    }
+
+    /**
+     * Widget quick badge: switches between Night safety (enabled + Night profile) and Day.
+     * Tapping when Night is already active selects Day; otherwise safety is enabled and set
+     * to Night.
+     */
+    fun toggleQuickNightSafety() {
+        val safety = safetyController ?: return
+        val current = safety.state.value
+        if (current.enabled && current.profile == AudioProfile.NIGHT) {
+            safety.setProfile(AudioProfile.DAY)
+        } else {
+            safety.setEnabled(true)
+            safety.setProfile(AudioProfile.NIGHT)
+        }
+    }
 
     // ---------------------------------------------------------------------------------------
 

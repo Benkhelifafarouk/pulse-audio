@@ -1,6 +1,6 @@
 # Pulse Audio
 
-**Version:** `0.2.0` · **License:** MIT · **Package:** `com.pulseaudio.app`
+**Version:** `0.3.0` · **License:** MIT · **Package:** `com.pulseaudio.app`
 
 Pulse Audio is a standalone, offline-first Android music player: a private, ad-free, account-free
 home for the audio files you already own. It imports music into the app's private storage, keeps
@@ -41,17 +41,29 @@ controls, folder grouping, and a home-screen playback widget.
 - **Mini-player** docked above the bottom navigation on every screen.
 - **In-player Device Audio bar:** a direct **Device Volume** slider with Mute / `-` / `+`
   controls wired to `AudioManager` (`STREAM_MUSIC`) and synced live with hardware volume keys,
-  paired with the `AudioSafetyController` (`DynamicsProcessing`) toggle and four presets —
-  **Day** (`0 dB`), **Headphone Comfort** (`-6 dB`), **Night** (`-12 dB`), and **Stealth**
-  (`-18 dB`) — plus estimated software ceiling and bass trim readouts. A clear note explains
-  that Android only controls this device's media output and cannot block other apps' overrides,
-  sound leakage, or guarantee avoiding noise fines. The mini-player has a quick volume button
-  that opens the same controls in a sheet.
-- **Home-screen widget:** Play, Pause, classic Play/Pause toggle, Previous, Next, and Repeat
-  (off → all → one) with live track title, artist, and repeat state.
-- **Audio safety** (`AudioSafetyController`): optional `DynamicsProcessing` chain on API 28+
-  with the four presets above, including a multi-band compressor and limiter. Gracefully
-  reports unsupported on API 26–27 without affecting playback.
+  paired with the `AudioSafetyController` toggle and five presets — **Day** (`0 dB`),
+  **Headphone Comfort** (`-6 dB`), **Voice** (`-6 dB`, mid boost), **Night** (`-12 dB`), and
+  **Stealth** (`-18 dB`) — plus estimated software ceiling and bass trim readouts and a
+  one-tap **Night** quick toggle. A clear note explains that Android only controls this
+  device's media output and cannot block other apps' overrides, sound leakage, or guarantee
+  avoiding noise fines. The mini-player has a quick volume button that opens the same controls
+  in a sheet.
+- **Home-screen widget** (4×3, resizable): artwork, title, artist, a single **Play/Pause**
+  toggle, **Previous**, **Next**, and **Repeat** cycling, plus a quick **Night/Stealth** badge,
+  a **sleep-timer** chip (tap to arm 15 minutes, tap again to cancel) and a **quick-trim**
+  chip (cycles the current track `off → -6 dB → -12 dB`). Wired to the Media3 session; RTL
+  aware for Arabic.
+- **Audio safety** (`AudioSafetyController`) with a real fallback chain on every device:
+  - **DynamicsProcessing** (API 28+) when the device provides it: input gain, 6-band pre-EQ,
+    4-band multiband compressor, and limiter, driven by the selected preset.
+  - **Fallback DSP** when it is missing or rejected: explicit session gain attenuation
+    (`ExoPlayer.volume`), device `Equalizer` bands mapped from the preset's tonal intent
+    (bass trim for Night/Stealth, softened highs for Headphone Comfort, mid boost for Voice),
+    and `LoudnessEnhancer` where supported — all scoped to Pulse Audio's own playback session.
+  - A status badge states which backend is running (`DynamicsProcessing active` /
+    `Fallback DSP running`) and notes that software cannot guarantee sound won't leak from
+    headphones or prevent noise fines.
+- **Per-track gain trim** (`0 … -24 dB`, Room migration 2→3) multiplied with the session gain.
 - Play counts and last-played timestamps are recorded once per actual track start.
 
 ### Library & discovery
@@ -103,7 +115,7 @@ app/src/main/java/com/pulseaudio/app/
   `PulseMigrations.ALL`.
 - **Extension points already in place** for later phases:
   - `CloudSyncRepository` — Phase 1 ships `NoOpCloudSyncRepository` (status `DISABLED`).
-  - `AudioSafetyController` — Phase 1 ships the Media3 `DynamicsProcessing` implementation.
+  - `AudioSafetyController` — `Media3AudioSafetyController` (DynamicsProcessing + Fallback DSP).
 
 See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for module details and data flow, and
 [`docs/ROADMAP.md`](docs/ROADMAP.md) for planned `v0.2.0`+ work.
@@ -136,7 +148,7 @@ sdk.dir=/path/to/Android/Sdk
 ./gradlew :app:assembleDebug
 # -> app/build/outputs/apk/debug/app-debug.apk
 
-# Unit tests (32 tests)
+# Unit tests (51 tests)
 ./gradlew :app:testDebugUnitTest
 
 # Android Lint (0 errors; warnings are mostly dependency-update notices)
@@ -160,11 +172,11 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 pulse-audio/
 ├── app/
-│   ├── schemas/                 exported Room schemas (v1, v2)
+│   ├── schemas/                 exported Room schemas (v1, v2, v3)
 │   └── src/
 │       ├── main/java/...        app source (core/domain/data/audio/ui/widget)
 │       ├── main/res/            values, values-ar, values-de, drawable, layout, xml
-│       └── test/java/...        32 JVM unit tests
+│       └── test/java/...        51 JVM unit tests
 ├── docs/                        architecture, roadmap, checklist
 ├── gradle/libs.versions.toml    version catalog
 ├── LICENSE                      MIT

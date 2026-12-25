@@ -30,6 +30,8 @@ data class TrackEntity(
     val playCount: Int = 0,
     val lastPlayedAt: Long? = null,
     val missingMetadata: Boolean = false,
+    /** Optional per-track gain trim in dB (<= 0). 0 means no extra trim. */
+    val gainDb: Float = 0f,
 )
 
 fun TrackEntity.toDomain(): Track = Track(
@@ -49,4 +51,5 @@ fun TrackEntity.toDomain(): Track = Track(
     playCount = playCount,
     lastPlayedAt = lastPlayedAt,
     missingMetadata = missingMetadata,
+    gainDb = gainDb,
 )

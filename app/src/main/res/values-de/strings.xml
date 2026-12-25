@@ -169,20 +169,34 @@
     <!-- Audio & safety -->
     <string name="audio_sheet_title">Klang &amp; Sicherheit</string>
     <string name="audio_safety_title">Lautstärkesicherheit</string>
-    <string name="audio_safety_body">Ein integrierter Limiter und sanfte Kompression schützen vor plötzlichen lauten Spitzen.</string>
+    <string name="audio_safety_body">Ein integrierter Limiter und sanfte Kompression schützen vor plötzlichen lauten Spitzen. Kann dieses Gerät DynamicsProcessing nicht ausführen, schaltet Pulse Audio auf den Fallback-DSP um: Absenkung der Session-Verstärkung, Equalizer-Bänder und LoudnessEnhancer. Software kann nicht garantieren, dass kein Schall aus Kopfhörern austritt oder dass Lärmbußgelder vermieden werden.</string>
     <string name="audio_profile_title">Klangprofil</string>
     <string name="audio_profile_day">Tag</string>
     <string name="audio_profile_day_desc">Voller, offener Klang mit Limiter-Schutz</string>
     <string name="audio_profile_night">Nacht</string>
-    <string name="audio_profile_night_desc">Ruhigere Dynamik für spätes Hören</string>
+    <string name="audio_profile_night_desc">Ruhigere Dynamik für spätes Hören: senkt Bässe und Session-Verstärkung</string>
     <string name="audio_profile_stealth">Stealth</string>
-    <string name="audio_profile_stealth_desc">Niedrigster Deckel für ruhige Räume und geteilte Bereiche</string>
+    <string name="audio_profile_stealth_desc">Niedrigster Deckel für ruhige Räume und geteilte Bereiche: stärkste Bass- und Verstärkungsabsenkung</string>
     <string name="audio_profile_headphone_comfort">Kopfhörer-Komfort</string>
     <string name="audio_profile_headphone_comfort_desc">Weichere Bässe und sanftere Höhen für lange Kopfhörer-Sessions</string>
-    <string name="audio_safety_unsupported">Dieses Gerät stellt DynamicsProcessing nicht bereit. Die Wiedergabe läuft mit den System-Audioeinstellungen weiter.</string>
-    <string name="audio_safety_active">Schutz aktiv</string>
+    <string name="audio_safety_unsupported">DynamicsProcessing ist auf diesem Gerät nicht verfügbar. Stattdessen läuft der Fallback-DSP.</string>
+    <string name="audio_safety_active">DynamicsProcessing aktiv</string>
     <string name="audio_safety_inactive">Schutz aus</string>
     <string name="audio_safety_waiting">Startet mit der Wiedergabe</string>
+
+    <!-- Fallback DSP status and quick toggles -->
+    <string name="audio_profile_voice">Stimme</string>
+    <string name="audio_profile_voice_desc">Hebt Mitten und Sprachverständlichkeit an, dämpft Zischlaute</string>
+    <string name="audio_safety_fallback_active">Fallback-DSP läuft</string>
+    <string name="audio_safety_fallback_detail">Fallback-DSP · %1$s Session-Verstärkung · Equalizer-Bänder%2$s</string>
+    <string name="audio_safety_fallback_no_equalizer">Fallback-DSP · %1$s Session-Verstärkung (Equalizer auf diesem Gerät nicht verfügbar)</string>
+    <string name="audio_safety_fallback_loudness"> + LoudnessEnhancer</string>
+    <string name="audio_safety_toggle_off">Lautstärkesicherheit ausschalten</string>
+    <string name="audio_safety_toggle_on">Lautstärkesicherheit einschalten</string>
+    <string name="audio_quick_toggle_on">Nacht-Schutz an</string>
+    <string name="audio_quick_toggle_off">Nacht-Schutz aus</string>
+    <string name="audio_quick_toggle_desc_on">Nacht-Profil ist aktiv. Tippen für Tag.</string>
+    <string name="audio_quick_toggle_desc_off">Tag-Profil ist aktiv. Tippen für Nacht.</string>
 
     <!-- Device audio (in-player STREAM_MUSIC volume + safety bar) -->
     <string name="device_audio_title">Geräteaudio</string>
@@ -190,7 +204,7 @@
     <string name="device_audio_muted">Stumm · Medien %1$d / %2$d</string>
     <string name="device_audio_unavailable">Medienlautstärke nicht verfügbar</string>
     <string name="device_audio_trim_summary">Software-Deckel %1$s · Bass-Trimmung %2$s (geschätzt)</string>
-    <string name="device_audio_note">Android steuert hier nur die Medienausgabe dieses Geräts (STREAM_MUSIC) und DynamicsProcessing. Es kann System-Überschreibungen anderer Apps, Schallaustritt oder Lärmbußgelder weder verhindern noch ausschließen.</string>
+    <string name="device_audio_note">Steuert nur die eigene Wiedergabesitzung von Pulse Audio (ExoPlayer-Lautstärke, DynamicsProcessing oder Fallback-DSP) und die STREAM_MUSIC-Lautstärke dieses Geräts. Es kann andere Apps, System-Überschreibungen oder Schallaustritt aus Kopfhörern nicht verhindern, und Software kann Lärmbußgelder nicht garantiert vermeiden.</string>
 
     <!-- Settings -->
     <string name="settings_title">Einstellungen</string>
@@ -225,7 +239,7 @@
     <string name="notification_channel_description">Wiedergabesteuerung für Pulse Audio</string>
 
     <!-- Home-screen widget -->
-    <string name="widget_description">Pulse-Audio-Wiedergabesteuerung: Abspielen, Pausieren, Abspielen/Pausieren umschalten, Zurück, Weiter und Wiederholen.</string>
+    <string name="widget_description">Pulse-Audio-Player: Cover, Titel, Interpret, eine Abspielen/Pausieren-Taste, Zurück, Weiter, Wiederholen, ein Nacht/Stealth-Schnellschalter und ein Chip mit dem Sleep-Timer-Status.</string>
     <string name="widget_empty_title">Pulse Audio</string>
     <string name="widget_empty_subtitle">Noch nichts in Wiedergabe</string>
     <string name="widget_play">Abspielen</string>
@@ -235,6 +249,22 @@
     <string name="widget_repeat_off">Wiederholen aus</string>
     <string name="widget_repeat_all">Alle wiederholen</string>
     <string name="widget_repeat_one">Einen Titel wiederholen</string>
+
+    <!-- Widget quick badge, sleep-timer chip and quick trim -->
+    <string name="widget_night_on">Nacht</string>
+    <string name="widget_night_off">Tag</string>
+    <string name="widget_night_desc_on">Nacht-Profil aktiv. Tippen für Tag.</string>
+    <string name="widget_night_desc_off">Tag-Profil aktiv. Tippen für Nacht.</string>
+    <string name="widget_timer_off">Timer aus</string>
+    <string name="widget_timer_end">Titelende</string>
+    <string name="widget_timer_desc_off">Kein Sleep-Timer. Tippen für 15 Minuten.</string>
+    <string name="widget_timer_desc_active">Sleep-Timer %1$s. Tippen zum Abbrechen.</string>
+    <string name="widget_trim_off">Trimmung aus</string>
+    <string name="widget_trim_soft">Trimmung −6 dB</string>
+    <string name="widget_trim_deep">Trimmung −12 dB</string>
+    <string name="widget_trim_desc_off">Titel-Trimmung aus. Tippen für −6 dB.</string>
+    <string name="widget_trim_desc_soft">Titel-Trimmung −6 dB. Tippen für −12 dB.</string>
+    <string name="widget_trim_desc_deep">Titel-Trimmung −12 dB. Tippen zum Ausschalten.</string>
 
     <!-- Plurals -->
     <plurals name="track_count">

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -15,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
@@ -41,6 +43,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -99,14 +103,11 @@ fun DeviceAudioBarContent(
     onToggleSafety: (Boolean) -> Unit,
     onSelectProfile: (AudioProfile) -> Unit,
     modifier: Modifier = Modifier,
+    onQuickToggleSafety: () -> Unit = { onToggleSafety(!safety.enabled || safety.profile == AudioProfile.DAY) },
 ) {
     val profile = safety.profile
-    val statusColor = when {
-        !safety.supported -> PulseWarning
-        !safety.enabled -> MaterialTheme.colorScheme.onSurfaceVariant
-        safety.effectReady -> MaterialTheme.colorScheme.primary
-        else -> PulseWarning
-    }
+    val statusColor = audioSafetyStatusColor(safety)
+    val toggleDescription = safetyToggleDescription(safety.enabled)
     var dragValue by remember { mutableStateOf<Float?>(null) }
 
     Surface(
@@ -117,7 +118,9 @@ fun DeviceAudioBarContent(
         Column(
             modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp),
         ) {
-            // Header: title, live device volume, safety status and toggle.
+            // Header: title, live device volume, backend badge and toggle. The badge and its
+            // toggle are always enabled: the fallback chain keeps every profile functional even
+            // when DynamicsProcessing is unavailable.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = if (volume.isSilent) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
@@ -143,22 +146,32 @@ fun DeviceAudioBarContent(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Text(
-                    text = audioSafetyStatusText(safety),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = statusColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 6.dp),
-                )
                 Switch(
                     checked = safety.enabled,
                     onCheckedChange = onToggleSafety,
-                    enabled = safety.supported,
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
                         checkedTrackColor = MaterialTheme.colorScheme.primary,
                     ),
+                    modifier = Modifier.semantics { contentDescription = toggleDescription },
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            // Backend badge on its own line so long labels ("DynamicsProcessing active",
+            // "Fallback DSP running", "Fallback DSP läuft") wrap instead of being clipped.
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = statusColor.copy(alpha = 0.14f),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    text = audioSafetyStatusText(safety),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = statusColor,
+                    maxLines = 2,
+                    softWrap = true,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }
 
@@ -254,6 +267,13 @@ fun DeviceAudioBarContent(
                     )
                 }
             }
+            Spacer(Modifier.height(4.dp))
+            QuickNightToggle(
+                safety = safety,
+                accent = accent,
+                onToggle = onQuickToggleSafety,
+                modifier = Modifier.fillMaxWidth(),
+            )
             Spacer(Modifier.height(2.dp))
             Text(
                 text = stringResource(
@@ -288,6 +308,7 @@ fun DeviceAudioSheet(onDismiss: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
                 .padding(bottom = 28.dp),
         ) {
             Text(
@@ -310,3 +331,58 @@ private fun volumeSummary(volume: DeviceVolumeState): String = when {
     volume.isSilent -> stringResource(R.string.device_audio_muted, volume.current, volume.max)
     else -> stringResource(R.string.device_audio_volume_summary, volume.current, volume.max, volume.percent)
 }
+
+/**
+ * Compact "Night safety" badge used in the device-audio bar and the sound sheet. Tapping it
+ * toggles the Night safety preset (Night profile with safety enabled) against Day, without
+ * touching the device volume.
+ */
+@Composable
+fun QuickNightToggle(
+    safety: AudioSafetyState,
+    accent: Color,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val active = safety.enabled && safety.profile != AudioProfile.DAY
+    val label = if (!active) {
+        stringResource(R.string.audio_quick_toggle_off)
+    } else if (safety.profile == AudioProfile.NIGHT) {
+        stringResource(R.string.audio_quick_toggle_on)
+    } else {
+        audioProfileTitle(safety.profile)
+    }
+    val description = stringResource(if (active) R.string.audio_quick_toggle_desc_on else R.string.audio_quick_toggle_desc_off)
+    Surface(
+        onClick = onToggle,
+        shape = RoundedCornerShape(50),
+        color = if (active) accent.copy(alpha = 0.2f) else Color.White.copy(alpha = 0.06f),
+        modifier = modifier.semantics { contentDescription = description },
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Bedtime,
+                contentDescription = null,
+                tint = if (active) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = if (active) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun safetyToggleDescription(enabled: Boolean): String = stringResource(
+    if (enabled) R.string.audio_safety_toggle_off else R.string.audio_safety_toggle_on,
+)

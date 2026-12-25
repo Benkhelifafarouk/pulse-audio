@@ -169,20 +169,34 @@
     <!-- Audio & safety -->
     <string name="audio_sheet_title">Sound &amp; safety</string>
     <string name="audio_safety_title">Volume safety</string>
-    <string name="audio_safety_body">A built-in limiter and gentle compression guard against sudden loud spikes.</string>
+    <string name="audio_safety_body">A built-in limiter and gentle compression guard against sudden loud spikes. If this device can’t run DynamicsProcessing, Pulse Audio switches to its Fallback DSP: session gain attenuation, Equalizer bands and LoudnessEnhancer. Software can’t guarantee that sound won’t leak from headphones or prevent noise fines.</string>
     <string name="audio_profile_title">Sound profile</string>
     <string name="audio_profile_day">Day</string>
     <string name="audio_profile_day_desc">Full, open sound with limiter protection</string>
     <string name="audio_profile_night">Night</string>
-    <string name="audio_profile_night_desc">Quieter dynamics for late-night listening</string>
+    <string name="audio_profile_night_desc">Quieter dynamics for late-night listening: trims bass and lowers the session gain</string>
     <string name="audio_profile_stealth">Stealth</string>
-    <string name="audio_profile_stealth_desc">Lowest ceiling for quiet rooms and shared spaces</string>
+    <string name="audio_profile_stealth_desc">Lowest ceiling for quiet rooms and shared spaces: strongest bass and gain trim</string>
     <string name="audio_profile_headphone_comfort">Headphone Comfort</string>
     <string name="audio_profile_headphone_comfort_desc">Softer bass and smoother highs for long headphone sessions</string>
-    <string name="audio_safety_unsupported">This device doesn’t expose DynamicsProcessing. Playback continues with your system audio settings.</string>
-    <string name="audio_safety_active">Protection active</string>
+    <string name="audio_safety_unsupported">DynamicsProcessing isn’t available on this device. Fallback DSP is used instead.</string>
+    <string name="audio_safety_active">DynamicsProcessing active</string>
     <string name="audio_safety_inactive">Protection off</string>
     <string name="audio_safety_waiting">Starts with playback</string>
+
+    <!-- Fallback DSP status and quick toggles -->
+    <string name="audio_profile_voice">Voice</string>
+    <string name="audio_profile_voice_desc">Boosts mids and speech clarity, softens sibilance</string>
+    <string name="audio_safety_fallback_active">Fallback DSP running</string>
+    <string name="audio_safety_fallback_detail">Fallback DSP · %1$s session gain · Equalizer bands%2$s</string>
+    <string name="audio_safety_fallback_no_equalizer">Fallback DSP · %1$s session gain (Equalizer unavailable on this device)</string>
+    <string name="audio_safety_fallback_loudness"> + LoudnessEnhancer</string>
+    <string name="audio_safety_toggle_off">Turn volume safety off</string>
+    <string name="audio_safety_toggle_on">Turn volume safety on</string>
+    <string name="audio_quick_toggle_on">Night safety on</string>
+    <string name="audio_quick_toggle_off">Night safety off</string>
+    <string name="audio_quick_toggle_desc_on">Night profile is active. Tap to switch to Day.</string>
+    <string name="audio_quick_toggle_desc_off">Day profile is active. Tap to switch to Night.</string>
 
     <!-- Device audio (in-player STREAM_MUSIC volume + safety bar) -->
     <string name="device_audio_title">Device audio</string>
@@ -190,7 +204,7 @@
     <string name="device_audio_muted">Muted · Media %1$d / %2$d</string>
     <string name="device_audio_unavailable">Media volume unavailable</string>
     <string name="device_audio_trim_summary">Software ceiling %1$s · Bass trim %2$s (estimated)</string>
-    <string name="device_audio_note">Android controls only this device’s media output (STREAM_MUSIC) and DynamicsProcessing. It can’t block other apps’ OS-level overrides, sound leakage, or guarantee avoiding noise fines.</string>
+    <string name="device_audio_note">Only controls Pulse Audio’s own playback session (ExoPlayer volume, DynamicsProcessing or Fallback DSP) and this device’s STREAM_MUSIC level. It can’t block other apps, OS-level overrides or sound leaking from headphones, and software can’t guarantee avoiding noise fines.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -225,7 +239,7 @@
     <string name="notification_channel_description">Playback controls for Pulse Audio</string>
 
     <!-- Home-screen widget -->
-    <string name="widget_description">Pulse Audio playback controls: Play, Pause, Play/Pause toggle, Previous, Next, and Repeat.</string>
+    <string name="widget_description">Pulse Audio player: artwork, title, artist, one Play/Pause button, Previous, Next, Repeat, a Night/Stealth quick toggle and a sleep-timer status chip.</string>
     <string name="widget_empty_title">Pulse Audio</string>
     <string name="widget_empty_subtitle">Nothing playing yet</string>
     <string name="widget_play">Play</string>
@@ -235,6 +249,22 @@
     <string name="widget_repeat_off">Repeat off</string>
     <string name="widget_repeat_all">Repeat all</string>
     <string name="widget_repeat_one">Repeat one</string>
+
+    <!-- Widget quick badge, sleep-timer chip and quick trim -->
+    <string name="widget_night_on">Night</string>
+    <string name="widget_night_off">Day</string>
+    <string name="widget_night_desc_on">Night profile active. Tap for Day.</string>
+    <string name="widget_night_desc_off">Day profile active. Tap for Night.</string>
+    <string name="widget_timer_off">Timer off</string>
+    <string name="widget_timer_end">End of track</string>
+    <string name="widget_timer_desc_off">No sleep timer. Tap for 15 minutes.</string>
+    <string name="widget_timer_desc_active">Sleep timer %1$s. Tap to cancel.</string>
+    <string name="widget_trim_off">Trim off</string>
+    <string name="widget_trim_soft">Trim -6 dB</string>
+    <string name="widget_trim_deep">Trim -12 dB</string>
+    <string name="widget_trim_desc_off">Track trim off. Tap for -6 dB.</string>
+    <string name="widget_trim_desc_soft">Track trim -6 dB. Tap for -12 dB.</string>
+    <string name="widget_trim_desc_deep">Track trim -12 dB. Tap to turn off.</string>
 
     <!-- Plurals -->
     <plurals name="track_count">

@@ -38,4 +38,7 @@ interface TrackDao {
 
     @Query("UPDATE tracks SET playCount = playCount + 1, lastPlayedAt = :timestampMs WHERE id = :id")
     suspend fun recordPlay(id: Long, timestampMs: Long)
+
+    @Query("UPDATE tracks SET gainDb = :gainDb WHERE id = :id")
+    suspend fun setGain(id: Long, gainDb: Float)
 }

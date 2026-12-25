@@ -9,4 +9,8 @@
     <color name="widget_background">#F2101615</color>
     <color name="widget_stroke">#2B3732</color>
     <color name="widget_button_fill">#1AFFFFFF</color>
+    <color name="widget_chip_fill">#14FFFFFF</color>
+    <color name="widget_chip_active_fill">#2E1ED760</color>
+    <color name="widget_accent_stroke">#991ED760</color>
+    <color name="widget_artwork_fill">#1F2A27</color>
 </resources>

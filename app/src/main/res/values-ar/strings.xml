@@ -173,20 +173,34 @@
     <!-- Audio & safety -->
     <string name="audio_sheet_title">الصوت والأمان</string>
     <string name="audio_safety_title">أمان مستوى الصوت</string>
-    <string name="audio_safety_body">محدّد مدمج وضغط لطيف يحميان من الارتفاعات المفاجئة في الصوت.</string>
+    <string name="audio_safety_body">محدّد مدمج وضغط لطيف يحميان من الارتفاعات المفاجئة في الصوت. إذا تعذّر تشغيل DynamicsProcessing على هذا الجهاز، ينتقل Pulse Audio إلى Fallback DSP: تخفيض كسب الجلسة، ونطاقات المعادل، وLoudnessEnhancer. لا يمكن للبرمجيات أن تضمن عدم تسرّب الصوت من السماعات أو منع غرامات الضوضاء.</string>
     <string name="audio_profile_title">ملف الصوت</string>
     <string name="audio_profile_day">نهاري</string>
     <string name="audio_profile_day_desc">صوت ممتلئ ومنفتح مع حماية المحدّد</string>
     <string name="audio_profile_night">ليلي</string>
-    <string name="audio_profile_night_desc">ديناميكيات أهدأ للاستماع ليلًا</string>
+    <string name="audio_profile_night_desc">ديناميكيات أهدأ للاستماع ليلًا: تخفيض الباس وخفض كسب الجلسة</string>
     <string name="audio_profile_stealth">تخفّي</string>
-    <string name="audio_profile_stealth_desc">أدنى سقف للغرف الهادئة والمساحات المشتركة</string>
+    <string name="audio_profile_stealth_desc">أدنى سقف للغرف الهادئة والمساحات المشتركة: أقوى تخفيض للباس والكسب</string>
     <string name="audio_profile_headphone_comfort">راحة السماعات</string>
     <string name="audio_profile_headphone_comfort_desc">باس أنعم ونغمات عالية أكثر سلاسة لجلسات السماعات الطويلة</string>
-    <string name="audio_safety_unsupported">لا يتيح هذا الجهاز DynamicsProcessing. يستمر التشغيل بإعدادات صوت النظام.</string>
-    <string name="audio_safety_active">الحماية مفعّلة</string>
+    <string name="audio_safety_unsupported">DynamicsProcessing غير متاح على هذا الجهاز. يُستخدم Fallback DSP بدلًا منه.</string>
+    <string name="audio_safety_active">DynamicsProcessing مفعّل</string>
     <string name="audio_safety_inactive">الحماية متوقفة</string>
     <string name="audio_safety_waiting">يبدأ مع التشغيل</string>
+
+    <!-- Fallback DSP status and quick toggles -->
+    <string name="audio_profile_voice">صوت بشري</string>
+    <string name="audio_profile_voice_desc">يعزّز الأوساط ووضوح الكلام ويخفّف الصفير</string>
+    <string name="audio_safety_fallback_active">Fallback DSP قيد التشغيل</string>
+    <string name="audio_safety_fallback_detail">Fallback DSP · كسب الجلسة %1$s · نطاقات المعادل%2$s</string>
+    <string name="audio_safety_fallback_no_equalizer">Fallback DSP · كسب الجلسة %1$s (المعادل غير متاح على هذا الجهاز)</string>
+    <string name="audio_safety_fallback_loudness"> + LoudnessEnhancer</string>
+    <string name="audio_safety_toggle_off">إيقاف أمان مستوى الصوت</string>
+    <string name="audio_safety_toggle_on">تشغيل أمان مستوى الصوت</string>
+    <string name="audio_quick_toggle_on">أمان ليلي مفعّل</string>
+    <string name="audio_quick_toggle_off">أمان ليلي متوقف</string>
+    <string name="audio_quick_toggle_desc_on">الملف الليلي مفعّل. اضغط للتبديل إلى النهاري.</string>
+    <string name="audio_quick_toggle_desc_off">الملف النهاري مفعّل. اضغط للتبديل إلى الليلي.</string>
 
     <!-- Device audio (in-player STREAM_MUSIC volume + safety bar) -->
     <string name="device_audio_title">صوت الجهاز</string>
@@ -194,7 +208,7 @@
     <string name="device_audio_muted">مكتوم · الوسائط %1$d / %2$d</string>
     <string name="device_audio_unavailable">مستوى صوت الوسائط غير متاح</string>
     <string name="device_audio_trim_summary">سقف برمجي %1$s · تعديل الباس %2$s (تقديري)</string>
-    <string name="device_audio_note">تتحكم أندرويد هنا في مخرج الوسائط لهذا الجهاز فقط (STREAM_MUSIC) وفي DynamicsProcessing. لا يمكنها منع تجاوزات التطبيقات الأخرى على مستوى النظام، أو تسرب الصوت، أو ضمان تجنب الغرامات المتعلقة بالضوضاء.</string>
+    <string name="device_audio_note">يتحكم فقط في جلسة تشغيل Pulse Audio نفسها (مستوى ExoPlayer، أو DynamicsProcessing، أو Fallback DSP) وفي مستوى STREAM_MUSIC لهذا الجهاز. لا يمكنه منع التطبيقات الأخرى أو تجاوزات النظام أو تسرّب الصوت من السماعات، ولا يمكن للبرمجيات أن تضمن تجنّب غرامات الضوضاء.</string>
 
     <!-- Settings -->
     <string name="settings_title">الإعدادات</string>
@@ -229,7 +243,7 @@
     <string name="notification_channel_description">عناصر التحكم بتشغيل Pulse Audio</string>
 
     <!-- Home-screen widget -->
-    <string name="widget_description">عناصر التحكم بتشغيل Pulse Audio: تشغيل، إيقاف مؤقت، تبديل التشغيل/الإيقاف، السابق، التالي، والتكرار.</string>
+    <string name="widget_description">مشغّل Pulse Audio: غلاف الألبوم، العنوان، الفنان، زر تشغيل/إيقاف واحد، السابق، التالي، التكرار، تبديل سريع بين الليلي/التخفّي، وشريحة حالة مؤقت النوم.</string>
     <string name="widget_empty_title">Pulse Audio</string>
     <string name="widget_empty_subtitle">لا شيء يُشغَّل بعد</string>
     <string name="widget_play">تشغيل</string>
@@ -239,6 +253,22 @@
     <string name="widget_repeat_off">التكرار متوقف</string>
     <string name="widget_repeat_all">تكرار الكل</string>
     <string name="widget_repeat_one">تكرار مقطع واحد</string>
+
+    <!-- Widget quick badge, sleep-timer chip and quick trim -->
+    <string name="widget_night_on">ليلي</string>
+    <string name="widget_night_off">نهاري</string>
+    <string name="widget_night_desc_on">الملف الليلي مفعّل. اضغط للنهاري.</string>
+    <string name="widget_night_desc_off">الملف النهاري مفعّل. اضغط لليلي.</string>
+    <string name="widget_timer_off">المؤقت متوقف</string>
+    <string name="widget_timer_end">عند انتهاء المقطع</string>
+    <string name="widget_timer_desc_off">لا يوجد مؤقت نوم. اضغط لضبط 15 دقيقة.</string>
+    <string name="widget_timer_desc_active">مؤقت النوم %1$s. اضغط للإلغاء.</string>
+    <string name="widget_trim_off">التعديل متوقف</string>
+    <string name="widget_trim_soft">تعديل -6 dB</string>
+    <string name="widget_trim_deep">تعديل -12 dB</string>
+    <string name="widget_trim_desc_off">تعديل المقطع متوقف. اضغط لـ -6 dB.</string>
+    <string name="widget_trim_desc_soft">تعديل المقطع -6 dB. اضغط لـ -12 dB.</string>
+    <string name="widget_trim_desc_deep">تعديل المقطع -12 dB. اضغط لإيقافه.</string>
 
     <!-- Plurals -->
     <plurals name="track_count">
