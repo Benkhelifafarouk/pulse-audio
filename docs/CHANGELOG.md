@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.4.0 — Collapsible Audio Safety drawer, visible sleep timer, multi-theme & widget polish
+
+### Added
+- **Multi-theme system (original palettes):** four selectable themes — **Dark Emerald**
+  (default), **Midnight Neon** (glassy neon glow), **Warm Amber**, and **Slate Minimal** —
+  defined in `ui/theme/ThemePalettes.kt` with zero third-party code. Switch live from
+  **Settings → Appearance → Theme** or the palette button in the player header; the choice is
+  persisted (`visual_theme`) and applies instantly across every screen, sheet and gradient.
+  Picking a theme turns off cover-art accents so the chosen palette is what you see.
+- **Visible in-app sleep timer:** when a timer is armed, the player header shows a compact
+  banner with the live countdown (or "Ends with track"), a cancel button, and a tap target that
+  opens the sleep-timer sheet with quick presets (5/10/15/30/60 min or end of track).
+- **Listening sections entry point:** the queue sheet now links to the library's listening
+  sections (playlists, liked, most played, recent) so organization stays clean and extensible
+  without cluttering the main playback bar.
+- **Widget picker preview:** `previewLayout` on the `4×3` widget plus resize bounds
+  (`minResizeWidth/Height`, `maxResizeWidth/Height`) so Android 12+ launchers show a live
+  preview. Vendor launchers that ignore `previewLayout` fall back to their generated preview.
+
+### Changed
+- **Collapsible Audio Safety drawer:** the permanently expanded Device audio + backend status +
+  preset panel is gone from Now Playing. A compact **Audio Safety** chip (header) and the
+  bottom action-bar button open the **Sound & safety** sheet on demand, which contains the
+  device volume controls, backend badge, profile card and the honest limitation note.
+- **Player layout:** secondary actions are three equal buttons (Sleep timer / Audio Safety /
+  Queue) with two-line labels so `Queue 30` wraps cleanly instead of clipping.
+- **Preset chips:** the sound sheet lays out profile chips in a responsive two-column flow so
+  long labels (`Headphone Comfort`, `Kopfhörer-Komfort`, Arabic RTL) wrap instead of clipping.
+- **Widget polish:** the `4×3` chips (`Timer off` / `Trim off` / `Night`) now have a 34dp
+  minimum height, 12dp horizontal padding and 8dp icon-label spacing so text never touches the
+  pill edge or clips across en / de / ar.
+- `AudioSafetyState` colour tokens are now `@Composable` theme-aware properties; artwork
+  colours only drive accents while the selected theme owns the background.
+- Version bumped to `0.4.0` (`versionCode 4`).
+
+### Preserved
+- In-app language picker (`en`, `ar` with RTL, `de`), private storage, duplicate handling,
+  sleep timer, smart playlists, folders, per-track gain trim, audio-safety fallback chain,
+  and the MIT license.
+
 ## 0.3.0 — Real audio-safety fallback, redesigned widget & navigation-bar spacing
 
 ### Fixed

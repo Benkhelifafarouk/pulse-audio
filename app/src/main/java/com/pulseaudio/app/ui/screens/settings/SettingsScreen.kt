@@ -61,11 +61,13 @@ import com.pulseaudio.app.core.localization.AppLanguage
 import com.pulseaudio.app.core.util.TextUtils
 import com.pulseaudio.app.domain.audio.AudioProfile
 import com.pulseaudio.app.ui.components.SubtleDivider
+import com.pulseaudio.app.ui.components.ThemePickerSheet
 import com.pulseaudio.app.ui.components.audioProfileDescription
 import com.pulseaudio.app.ui.components.audioProfileTitle
 import com.pulseaudio.app.ui.components.audioSafetyStatusColor
 import com.pulseaudio.app.ui.components.audioSafetyStatusDetail
 import com.pulseaudio.app.ui.components.audioSafetyStatusText
+import com.pulseaudio.app.ui.components.visualThemeTitle
 import com.pulseaudio.app.ui.theme.PulseBlack
 import com.pulseaudio.app.ui.theme.PulseSurface
 
@@ -76,6 +78,7 @@ fun SettingsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showLanguageDialog by remember { mutableStateOf(false) }
+    var showThemePicker by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier
@@ -112,6 +115,13 @@ fun SettingsScreen(
         }
         item(key = "appearance_card") {
             SettingsCard {
+                SettingsClickRow(
+                    icon = Icons.Rounded.Palette,
+                    title = stringResource(R.string.theme_picker_title),
+                    value = visualThemeTitle(state.settings.visualTheme),
+                    onClick = { showThemePicker = true },
+                )
+                SubtleDivider(Modifier.padding(horizontal = 16.dp))
                 SettingsSwitchRow(
                     icon = Icons.Rounded.Palette,
                     title = stringResource(R.string.settings_dynamic_accent),
@@ -258,6 +268,13 @@ fun SettingsScreen(
         }
     }
 
+    if (showThemePicker) {
+        ThemePickerSheet(
+            current = state.settings.visualTheme,
+            onSelect = viewModel::setVisualTheme,
+            onDismiss = { showThemePicker = false },
+        )
+    }
     if (showLanguageDialog) {
         LanguageDialog(
             current = state.language,

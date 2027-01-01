@@ -156,6 +156,33 @@
     <string name="player_sleep_timer">Sleep timer</string>
     <string name="player_sound">Sound</string>
     <string name="player_playback_error">Couldn’t play that file. It may be corrupt or unsupported.</string>
+    <string name="player_safety_chip">Audio Safety</string>
+    <string name="player_safety_chip_desc">Open Audio Safety: device volume, sound profile and backend status</string>
+    <string name="player_safety_compact">Safety</string>
+    <string name="player_sleep_timer_badge">Sleep timer</string>
+
+    <!-- Listening sections (queue readiness) -->
+    <string name="listening_sections_title">Listening sections</string>
+    <string name="listening_sections_hint">Your music is grouped into clear sections. Jump to any of them from here.</string>
+    <string name="listening_sections_playlists_desc">Make playlists for moods, commutes or albums</string>
+    <string name="listening_sections_liked_desc">Everything you’ve hearted</string>
+    <string name="listening_sections_most_played_desc">Your repeat favorites</string>
+    <string name="listening_sections_recent_desc">Fresh imports, newest first</string>
+    <string name="listening_sections_queue_desc">%1$d tracks waiting to play</string>
+    <string name="listening_sections_queue_empty_desc">Nothing queued yet</string>
+
+    <!-- Themes -->
+    <string name="theme_picker_title">Theme</string>
+    <string name="theme_picker_note">Pick a palette. It applies instantly across the player and every screen.</string>
+    <string name="theme_emerald">Dark Emerald</string>
+    <string name="theme_midnight">Midnight Neon</string>
+    <string name="theme_amber">Warm Amber</string>
+    <string name="theme_slate">Slate Minimal</string>
+    <string name="theme_selected">Selected theme</string>
+    <string name="theme_midnight_desc">Indigo glass with electric blue and violet neon accents</string>
+    <string name="theme_emerald_desc">Deep near-black green with a vivid emerald accent</string>
+    <string name="theme_amber_desc">Roasted umber with a golden amber glow</string>
+    <string name="theme_slate_desc">Quiet graphite with a soft steel accent</string>
 
     <!-- Sleep timer -->
     <string name="sleep_timer_title">Sleep timer</string>
@@ -168,6 +195,7 @@
 
     <!-- Audio & safety -->
     <string name="audio_sheet_title">Sound &amp; safety</string>
+    <string name="audio_safety_drawer_note">Only Pulse Audio’s own session is affected (ExoPlayer volume, DynamicsProcessing or Fallback DSP) plus this device’s STREAM_MUSIC level. It can’t block other apps, OS overrides or sound leaking from headphones, and software can’t guarantee avoiding noise fines.</string>
     <string name="audio_safety_title">Volume safety</string>
     <string name="audio_safety_body">A built-in limiter and gentle compression guard against sudden loud spikes. If this device can’t run DynamicsProcessing, Pulse Audio switches to its Fallback DSP: session gain attenuation, Equalizer bands and LoudnessEnhancer. Software can’t guarantee that sound won’t leak from headphones or prevent noise fines.</string>
     <string name="audio_profile_title">Sound profile</string>

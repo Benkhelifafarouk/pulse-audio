@@ -4,6 +4,10 @@
   Play/Pause, Next, Repeat) + a status row with the quick Night/Stealth badge, the sleep-timer
   chip and the quick-trim chip. Layout is RTL-aware (start/end and start/end gravity only) and
   uses RemoteViews-compatible views exclusively.
+
+  Chip sizing: every chip is at least 34dp tall with 12dp horizontal padding and 8dp between
+  icon and label so text never touches the pill stroke or clips on 4x3 placements across
+  en / de / ar.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
@@ -11,10 +15,10 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
     android:orientation="vertical"
-    android:paddingStart="14dp"
-    android:paddingTop="12dp"
-    android:paddingEnd="14dp"
-    android:paddingBottom="12dp">
+    android:paddingStart="16dp"
+    android:paddingTop="14dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="14dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -77,20 +81,23 @@
             <LinearLayout
                 android:id="@+id/widget_night"
                 android:layout_width="wrap_content"
-                android:layout_height="28dp"
-                android:layout_marginTop="6dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
                 android:background="@drawable/widget_chip_bg"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
+                android:minHeight="34dp"
                 android:orientation="horizontal"
-                android:paddingStart="8dp"
-                android:paddingEnd="10dp">
+                android:paddingStart="12dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="6dp">
 
                 <ImageView
                     android:id="@+id/widget_night_icon"
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_widget_night" />
 
@@ -98,8 +105,9 @@
                     android:id="@+id/widget_night_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="7dp"
                     android:ellipsize="end"
+                    android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="@string/widget_night_off"
                     android:textColor="@color/widget_icon_muted"
@@ -182,19 +190,22 @@
         <LinearLayout
             android:id="@+id/widget_timer"
             android:layout_width="0dp"
-            android:layout_height="28dp"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:background="@drawable/widget_chip_bg"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
+            android:minHeight="34dp"
             android:orientation="horizontal"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp">
+            android:paddingStart="12dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="6dp">
 
             <ImageView
-                android:layout_width="14dp"
-                android:layout_height="14dp"
+                android:layout_width="15dp"
+                android:layout_height="15dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_widget_timer" />
 
@@ -202,9 +213,11 @@
                 android:id="@+id/widget_timer_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="7dp"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
+                android:singleLine="true"
                 android:text="@string/widget_timer_off"
                 android:textColor="@color/widget_icon_muted"
                 android:textSize="11sp"
@@ -214,22 +227,27 @@
         <LinearLayout
             android:id="@+id/widget_trim"
             android:layout_width="wrap_content"
-            android:layout_height="28dp"
+            android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:background="@drawable/widget_chip_bg"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
+            android:minHeight="34dp"
             android:orientation="horizontal"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp">
+            android:paddingStart="12dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="6dp">
 
             <TextView
                 android:id="@+id/widget_trim_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:includeFontPadding="false"
                 android:maxLines="1"
+                android:singleLine="true"
                 android:text="@string/widget_trim_off"
                 android:textColor="@color/widget_icon_muted"
                 android:textSize="11sp"

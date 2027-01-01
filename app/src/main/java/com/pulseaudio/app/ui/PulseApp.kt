@@ -111,6 +111,7 @@ fun PulseApp(container: AppContainer) {
         artworkFileName = currentTrack?.artworkFileName,
         dynamicEnabled = settings.dynamicAccentEnabled,
         fallbackSeed = currentTrack?.title ?: "pulse",
+        visualTheme = settings.visualTheme,
     )
 
     // Global sheet / dialog state
@@ -178,7 +179,10 @@ fun PulseApp(container: AppContainer) {
         },
         LocalDynamicAccentEnabled provides settings.dynamicAccentEnabled,
     ) {
-        PulseTheme(accent = if (settings.dynamicAccentEnabled) currentColors.accent else null) {
+        PulseTheme(
+            visualTheme = settings.visualTheme,
+            accent = if (settings.dynamicAccentEnabled) currentColors.accent else null,
+        ) {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
                 containerColor = PulseBlack,
@@ -367,6 +371,11 @@ fun PulseApp(container: AppContainer) {
                         PlayerScreen(
                             viewModel = viewModel,
                             onBack = { navController.popBackStack() },
+                            onOpenListeningSections = {
+                                navController.navigate("library?tab=${LibraryTab.PLAYLISTS.key}") {
+                                    launchSingleTop = true
+                                }
+                            },
                         )
                     }
 

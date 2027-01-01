@@ -156,6 +156,33 @@
     <string name="player_sleep_timer">Sleep-Timer</string>
     <string name="player_sound">Klang</string>
     <string name="player_playback_error">Diese Datei konnte nicht abgespielt werden. Sie ist möglicherweise beschädigt oder nicht unterstützt.</string>
+    <string name="player_safety_chip">Audioschutz</string>
+    <string name="player_safety_chip_desc">Audioschutz öffnen: Gerätelautstärke, Klangprofil und Status der Audio-Engine</string>
+    <string name="player_safety_compact">Schutz</string>
+    <string name="player_sleep_timer_badge">Sleep-Timer</string>
+
+    <!-- Listening sections (queue readiness) -->
+    <string name="listening_sections_title">Hörbereiche</string>
+    <string name="listening_sections_hint">Deine Musik ist in klare Bereiche gegliedert. Springe von hier aus direkt dorthin.</string>
+    <string name="listening_sections_playlists_desc">Playlists für Stimmungen, Pendeln oder Alben erstellen</string>
+    <string name="listening_sections_liked_desc">Alles, was du mit einem Herz markiert hast</string>
+    <string name="listening_sections_most_played_desc">Deine Lieblingswiederholer</string>
+    <string name="listening_sections_recent_desc">Frische Importe, neueste zuerst</string>
+    <string name="listening_sections_queue_desc">%1$d Titel warten auf Wiedergabe</string>
+    <string name="listening_sections_queue_empty_desc">Noch nichts in der Warteschlange</string>
+
+    <!-- Themes -->
+    <string name="theme_picker_title">Design</string>
+    <string name="theme_picker_note">Wähle eine Palette. Sie wird sofort im Player und auf allen Bildschirmen angewendet.</string>
+    <string name="theme_emerald">Dunkles Smaragd</string>
+    <string name="theme_midnight">Mitternachts-Neon</string>
+    <string name="theme_amber">Warmes Bernstein</string>
+    <string name="theme_slate">Schiefer Minimal</string>
+    <string name="theme_selected">Ausgewähltes Design</string>
+    <string name="theme_midnight_desc">Indigo-Glas mit elektrisch blauen und violetten Neonakzenten</string>
+    <string name="theme_emerald_desc">Tiefes Grünschwarz mit leuchtend smaragdgrünem Akzent</string>
+    <string name="theme_amber_desc">Geröstetes Umbra mit goldenem Bernsteinglühen</string>
+    <string name="theme_slate_desc">Ruhiger Graphitton mit weichem Stahlakzent</string>
 
     <!-- Sleep timer -->
     <string name="sleep_timer_title">Sleep-Timer</string>
@@ -168,6 +195,7 @@
 
     <!-- Audio & safety -->
     <string name="audio_sheet_title">Klang &amp; Sicherheit</string>
+    <string name="audio_safety_drawer_note">Nur die eigene Sitzung von Pulse Audio wird beeinflusst (ExoPlayer-Lautstärke, DynamicsProcessing oder Fallback-DSP) sowie der STREAM_MUSIC-Pegel dieses Geräts. Sie kann andere Apps, System-Überschreibungen oder Schall aus Kopfhörern nicht blockieren, und Software kann keine Garantie geben, Lärmbußgelder zu vermeiden.</string>
     <string name="audio_safety_title">Lautstärkesicherheit</string>
     <string name="audio_safety_body">Ein integrierter Limiter und sanfte Kompression schützen vor plötzlichen lauten Spitzen. Kann dieses Gerät DynamicsProcessing nicht ausführen, schaltet Pulse Audio auf den Fallback-DSP um: Absenkung der Session-Verstärkung, Equalizer-Bänder und LoudnessEnhancer. Software kann nicht garantieren, dass kein Schall aus Kopfhörern austritt oder dass Lärmbußgelder vermieden werden.</string>
     <string name="audio_profile_title">Klangprofil</string>

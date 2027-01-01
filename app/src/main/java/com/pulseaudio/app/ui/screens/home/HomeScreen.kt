@@ -315,7 +315,9 @@ private data class SmartVisual(
     val icon: ImageVector,
 )
 
+@Composable
 private fun smartVisual(bucket: SmartPlaylist): SmartVisual = when (bucket) {
+    // PulseGreen follows the active theme accent.
     SmartPlaylist.RECENTLY_ADDED -> SmartVisual(PulseGreen, Icons.Rounded.NewReleases)
     SmartPlaylist.FAVORITES -> SmartVisual(Color(0xFFFF5C8A), Icons.Rounded.Favorite)
     SmartPlaylist.MOST_PLAYED -> SmartVisual(Color(0xFFFFB454), Icons.Rounded.Whatshot)

@@ -16,38 +16,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val PulseDarkColorScheme = darkColorScheme(
-    primary = PulseGreen,
-    onPrimary = PulseOnGreen,
-    primaryContainer = Color(0xFF123D25),
-    onPrimaryContainer = Color(0xFFB9F6D0),
-    secondary = Color(0xFF9BD4B4),
-    onSecondary = Color(0xFF06301B),
-    secondaryContainer = Color(0xFF1B3A2A),
-    onSecondaryContainer = Color(0xFFD2F4E0),
-    tertiary = Color(0xFFF2C46B),
-    onTertiary = Color(0xFF3D2A00),
-    tertiaryContainer = Color(0xFF453516),
-    onTertiaryContainer = Color(0xFFFFE2B0),
-    background = PulseBlack,
-    onBackground = PulseTextPrimary,
-    surface = PulseSurface,
-    onSurface = PulseTextPrimary,
-    surfaceVariant = PulseSurfaceHigh,
-    onSurfaceVariant = PulseTextSecondary,
-    surfaceContainerLowest = PulseBlack,
-    surfaceContainerLow = Color(0xFF0C1110),
-    surfaceContainer = PulseSurface,
-    surfaceContainerHigh = PulseSurfaceHigh,
-    surfaceContainerHighest = PulseSurfaceHighest,
-    outline = PulseOutline,
-    outlineVariant = Color(0xFF1F2A26),
-    error = PulseError,
-    onError = Color(0xFF2B0606),
-    errorContainer = PulseErrorContainer,
-    onErrorContainer = Color(0xFFFFDAD6),
-    scrim = Color(0xCC000000),
-)
+import androidx.compose.runtime.CompositionLocalProvider
+import com.pulseaudio.app.domain.model.VisualTheme
 
 private val PulseTypography = Typography(
     displaySmall = TextStyle(
@@ -138,35 +108,44 @@ private val PulseShapes = Shapes(
     extraLarge = RoundedCornerShape(32.dp),
 )
 
-/** Dark-first theme. When [accent] is provided it replaces the brand green as the primary accent. */
+/**
+ * Dark-first theme. [visualTheme] selects one of the four original Pulse Audio palettes
+ * (Dark Emerald, Midnight Neon/Glass, Warm Amber, Slate Minimal). When [accent] is provided
+ * (album-art colors) it replaces the palette accent as the primary color.
+ */
 @Composable
 fun PulseTheme(
+    visualTheme: VisualTheme = VisualTheme.DEFAULT,
     accent: Color? = null,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = remember(accent) {
-        if (accent == null) {
-            PulseDarkColorScheme
-        } else {
+    val colorScheme = remember(accent, visualTheme) {
+        val base = themeColorScheme(visualTheme)
+        if (accent == null) base else {
             val safeAccent = accent.asReadableAccent()
-            PulseDarkColorScheme.copy(
+            base.copy(
                 primary = safeAccent,
                 onPrimary = safeAccent.contentColorFor(),
-                primaryContainer = safeAccent.copy(alpha = 0.22f).compositeOver(PulseSurface),
-                onPrimaryContainer = PulseTextPrimary,
+                primaryContainer = safeAccent.copy(alpha = 0.22f).compositeOver(base.surface),
+                onPrimaryContainer = base.onSurface,
                 secondary = safeAccent,
                 onSecondary = safeAccent.contentColorFor(),
-                secondaryContainer = safeAccent.copy(alpha = 0.18f).compositeOver(PulseSurface),
-                onSecondaryContainer = PulseTextPrimary,
+                secondaryContainer = safeAccent.copy(alpha = 0.18f).compositeOver(base.surface),
+                onSecondaryContainer = base.onSurface,
             )
         }
     }
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = PulseTypography,
-        shapes = PulseShapes,
-        content = content,
-    )
+    CompositionLocalProvider(
+        LocalVisualTheme provides visualTheme,
+        LocalThemeTokens provides themeTokens(visualTheme),
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = PulseTypography,
+            shapes = PulseShapes,
+            content = content,
+        )
+    }
 }
 
 /** Darkens very dark palette colors toward white so they stay visible as an accent on black. */

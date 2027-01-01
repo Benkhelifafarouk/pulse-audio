@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.pulseaudio.app.core.AppConstants
 import com.pulseaudio.app.domain.audio.AudioProfile
+import com.pulseaudio.app.domain.model.VisualTheme
 import com.pulseaudio.app.domain.repository.AppSettings
 import com.pulseaudio.app.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +35,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
                 audioProfile = AudioProfile.fromKey(preferences[KEY_AUDIO_PROFILE]),
                 audioSafetyEnabled = preferences[KEY_AUDIO_SAFETY_ENABLED] ?: true,
                 dynamicAccentEnabled = preferences[KEY_DYNAMIC_ACCENT_ENABLED] ?: true,
+                visualTheme = VisualTheme.fromKey(preferences[KEY_VISUAL_THEME]),
             )
         }
 
@@ -49,7 +51,15 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         dataStore.edit { it[KEY_DYNAMIC_ACCENT_ENABLED] = enabled }
     }
 
+    override suspend fun setVisualTheme(theme: VisualTheme) {
+        dataStore.edit {
+            it[KEY_VISUAL_THEME] = theme.key
+            it[KEY_DYNAMIC_ACCENT_ENABLED] = false
+        }
+    }
+
     private companion object {
+        val KEY_VISUAL_THEME = stringPreferencesKey("visual_theme")
         val KEY_AUDIO_PROFILE = stringPreferencesKey("audio_profile")
         val KEY_AUDIO_SAFETY_ENABLED = booleanPreferencesKey("audio_safety_enabled")
         val KEY_DYNAMIC_ACCENT_ENABLED = booleanPreferencesKey("dynamic_accent_enabled")

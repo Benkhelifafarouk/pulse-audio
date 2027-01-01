@@ -160,6 +160,33 @@
     <string name="player_sleep_timer">مؤقت النوم</string>
     <string name="player_sound">الصوت</string>
     <string name="player_playback_error">تعذّر تشغيل هذا الملف. قد يكون تالفًا أو غير مدعوم.</string>
+    <string name="player_safety_chip">أمان الصوت</string>
+    <string name="player_safety_chip_desc">فتح أمان الصوت: صوت الجهاز وملف الصوت وحالة محرك الحماية</string>
+    <string name="player_safety_compact">الأمان</string>
+    <string name="player_sleep_timer_badge">مؤقت النوم</string>
+
+    <!-- Listening sections (queue readiness) -->
+    <string name="listening_sections_title">أقسام الاستماع</string>
+    <string name="listening_sections_hint">موسيقاك مرتبة في أقسام واضحة. يمكنك الانتقال إلى أي قسم من هنا.</string>
+    <string name="listening_sections_playlists_desc">أنشئ قوائم تشغيل للمزاج أو الطريق أو الألبومات</string>
+    <string name="listening_sections_liked_desc">كل ما أضفته إلى المفضلة</string>
+    <string name="listening_sections_most_played_desc">أكثر ما تستمع إليه</string>
+    <string name="listening_sections_recent_desc">أحدث ما تم استيراده أولًا</string>
+    <string name="listening_sections_queue_desc">%1$d مقاطع في الانتظار</string>
+    <string name="listening_sections_queue_empty_desc">لا شيء في قائمة الانتظار بعد</string>
+
+    <!-- Themes -->
+    <string name="theme_picker_title">المظهر</string>
+    <string name="theme_picker_note">اختر لوحة ألوان. تُطبَّق فورًا على المشغّل وكل الشاشات.</string>
+    <string name="theme_emerald">زمردي داكن</string>
+    <string name="theme_midnight">نيون منتصف الليل</string>
+    <string name="theme_amber">عنبري دافئ</string>
+    <string name="theme_slate">رمادي بسيط</string>
+    <string name="theme_selected">المظهر المحدد</string>
+    <string name="theme_midnight_desc">زجاج نيلي بلمسات نيون زرقاء وبنفسجية</string>
+    <string name="theme_emerald_desc">أخضر داكن جدًا بلمسة زمردية زاهية</string>
+    <string name="theme_amber_desc">بني محمّص مع توهّج عنبري ذهبي</string>
+    <string name="theme_slate_desc">رمادي هادئ بلمسة فولاذية ناعمة</string>
 
     <!-- Sleep timer -->
     <string name="sleep_timer_title">مؤقت النوم</string>
@@ -172,6 +199,7 @@
 
     <!-- Audio & safety -->
     <string name="audio_sheet_title">الصوت والأمان</string>
+    <string name="audio_safety_drawer_note">يتأثر فقط جلسة Pulse Audio الخاصة (مستوى ExoPlayer أو DynamicsProcessing أو Fallback DSP) مع مستوى STREAM_MUSIC لهذا الجهاز. لا يمكنه منع التطبيقات الأخرى أو تجاوزات النظام أو تسرّب الصوت من السماعات، ولا يمكن للبرمجيات ضمان تجنّب غرامات الضوضاء.</string>
     <string name="audio_safety_title">أمان مستوى الصوت</string>
     <string name="audio_safety_body">محدّد مدمج وضغط لطيف يحميان من الارتفاعات المفاجئة في الصوت. إذا تعذّر تشغيل DynamicsProcessing على هذا الجهاز، ينتقل Pulse Audio إلى Fallback DSP: تخفيض كسب الجلسة، ونطاقات المعادل، وLoudnessEnhancer. لا يمكن للبرمجيات أن تضمن عدم تسرّب الصوت من السماعات أو منع غرامات الضوضاء.</string>
     <string name="audio_profile_title">ملف الصوت</string>

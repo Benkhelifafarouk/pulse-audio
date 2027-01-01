@@ -1,6 +1,6 @@
 # Pulse Audio
 
-**Version:** `0.3.0` · **License:** MIT · **Package:** `com.pulseaudio.app`
+**Version:** `0.4.0` · **License:** MIT · **Package:** `com.pulseaudio.app`
 
 Pulse Audio is a standalone, offline-first Android music player: a private, ad-free, account-free
 home for the audio files you already own. It imports music into the app's private storage, keeps
@@ -39,20 +39,22 @@ controls, folder grouping, and a home-screen playback widget.
   (off / one / all), queue management, and a **sleep timer** (5–60 minutes or end of current
   track; end-of-track fires on real track transitions, not on queue edits).
 - **Mini-player** docked above the bottom navigation on every screen.
-- **In-player Device Audio bar:** a direct **Device Volume** slider with Mute / `-` / `+`
-  controls wired to `AudioManager` (`STREAM_MUSIC`) and synced live with hardware volume keys,
-  paired with the `AudioSafetyController` toggle and five presets — **Day** (`0 dB`),
+- **Audio Safety drawer:** the player keeps a compact **Audio Safety** chip and a bottom
+  action-bar button that open the **Sound & safety** sheet on demand — device volume controls
+  wired to `AudioManager` (`STREAM_MUSIC`), backend badge, five presets — **Day** (`0 dB`),
   **Headphone Comfort** (`-6 dB`), **Voice** (`-6 dB`, mid boost), **Night** (`-12 dB`), and
-  **Stealth** (`-18 dB`) — plus estimated software ceiling and bass trim readouts and a
-  one-tap **Night** quick toggle. A clear note explains that Android only controls this
-  device's media output and cannot block other apps' overrides, sound leakage, or guarantee
-  avoiding noise fines. The mini-player has a quick volume button that opens the same controls
-  in a sheet.
+  **Stealth** (`-18 dB`) — plus estimated software ceiling/bass trim readouts, a one-tap
+  **Night** quick toggle, and the honest limitation note. The mini-player has a quick volume
+  button that opens the same controls in a sheet.
+- **Visible sleep timer:** when armed, the player header shows a live countdown banner (or
+  "Ends with track") with cancel; tapping it opens quick presets (5–60 min or end of track).
 - **Home-screen widget** (4×3, resizable): artwork, title, artist, a single **Play/Pause**
   toggle, **Previous**, **Next**, and **Repeat** cycling, plus a quick **Night/Stealth** badge,
   a **sleep-timer** chip (tap to arm 15 minutes, tap again to cancel) and a **quick-trim**
   chip (cycles the current track `off → -6 dB → -12 dB`). Wired to the Media3 session; RTL
-  aware for Arabic.
+  aware for Arabic; chips use 34dp minimum height and generous padding; `previewLayout` and
+  resize bounds give Android 12+ launchers a live picker preview (vendor launchers that ignore
+  it fall back to a generated preview).
 - **Audio safety** (`AudioSafetyController`) with a real fallback chain on every device:
   - **DynamicsProcessing** (API 28+) when the device provides it: input gain, 6-band pre-EQ,
     4-band multiband compressor, and limiter, driven by the selected preset.
@@ -78,8 +80,11 @@ controls, folder grouping, and a home-screen playback widget.
 - **Favorites:** one-tap heart from any track row or the player.
 
 ### Design & localization
-- Jetpack Compose + Material 3, dark-first Spotify-inspired theme with **dynamic accent colors**
-  extracted from the current track's artwork (can be disabled in Settings).
+- Jetpack Compose + Material 3 with **four selectable themes** — **Dark Emerald** (default),
+  **Midnight Neon** (glass/neon glow), **Warm Amber**, and **Slate Minimal** — switchable live
+  from Settings → Appearance or the player's palette button, plus **dynamic accent colors**
+  extracted from the current track's artwork (can be disabled in Settings). All palettes are
+  original code.
 - Full string parity in **English**, **Arabic** (complete RTL layout), and **German**.
   Language can be switched in-app (System / English / العربية / Deutsch) and applies immediately.
 
@@ -164,6 +169,11 @@ Install the debug build on a connected device:
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+> **Widget picker fallback note:** `previewLayout` is honoured by Android 12+ and most modern
+> launchers. Some vendor launchers ignore it and render their own generated preview (or require
+> a raster `previewImage`); the widget still installs and works normally there — only the
+> picker thumbnail is plainer.
+>
 > Release builds are minified and unsigned by default; configure your own signing config before
 > distributing.
 

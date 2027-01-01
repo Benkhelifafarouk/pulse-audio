@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.palette.graphics.Palette
 import com.pulseaudio.app.PulseApplication
+import com.pulseaudio.app.domain.model.VisualTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -18,15 +19,15 @@ import kotlinx.coroutines.withContext
  * AndroidX Palette, or from a deterministic palette when there is no artwork.
  */
 data class ArtworkColors(
-    val accent: Color = PulseGreen,
-    val secondary: Color = PulseGreen,
+    val accent: Color = DefaultPulseGreen,
+    val secondary: Color = DefaultPulseGreen,
     val backgroundTop: Color = Color(0xFF0D1A15),
-    val backgroundBottom: Color = PulseBlack,
+    val backgroundBottom: Color = DefaultPulseBlack,
     val isFromArtwork: Boolean = false,
 )
 
 private val FALLBACK_ACCENTS = listOf(
-    PulseGreen,
+    DefaultPulseGreen,
     Color(0xFF6C8CFF),
     Color(0xFFFFB454),
     Color(0xFFFF6F91),
@@ -40,10 +41,10 @@ private val FALLBACK_ACCENTS = listOf(
 fun fallbackArtworkColors(seed: String): ArtworkColors {
     if (seed == "pulse") {
         return ArtworkColors(
-            accent = PulseGreen,
+            accent = DefaultPulseGreen,
             secondary = Color(0xFF3C9A6B),
             backgroundTop = Color(0xFF0D1D16),
-            backgroundBottom = PulseBlack,
+            backgroundBottom = DefaultPulseBlack,
             isFromArtwork = false,
         )
     }
@@ -53,8 +54,8 @@ fun fallbackArtworkColors(seed: String): ArtworkColors {
     return ArtworkColors(
         accent = primary.asReadableAccent(),
         secondary = secondary.asReadableAccent(),
-        backgroundTop = lerp(primary, PulseBlack, 0.68f),
-        backgroundBottom = PulseBlack,
+        backgroundTop = lerp(primary, DefaultPulseBlack, 0.68f),
+        backgroundBottom = DefaultPulseBlack,
         isFromArtwork = false,
     )
 }
@@ -62,41 +63,59 @@ fun fallbackArtworkColors(seed: String): ArtworkColors {
 /**
  * Loads palette colors for [artworkFileName] from private storage. Returns brand/default
  * colors when [dynamicEnabled] is false, and deterministic seed colors when art is missing.
+ *
+ * The selected [visualTheme] always owns the screen background gradient and the default
+ * accent, so switching themes is visible immediately even when "Album-art colors" is on.
  */
 @Composable
 fun rememberArtworkColors(
     artworkFileName: String?,
     dynamicEnabled: Boolean,
     fallbackSeed: String,
+    visualTheme: VisualTheme = LocalVisualTheme.current,
 ): ArtworkColors {
     val context = LocalContext.current
+    val palette = themeColorScheme(visualTheme)
+    val tokens = themeTokens(visualTheme)
+    val themedBackgroundTop = themedBackgroundTop(palette, tokens, visualTheme)
+    if (!dynamicEnabled) return ArtworkColors(
+        accent = palette.primary,
+        secondary = palette.secondary,
+        backgroundTop = themedBackgroundTop,
+        backgroundBottom = palette.background,
+    )
     val fallback = fallbackArtworkColors(fallbackSeed)
     val state by produceState(
-        initialValue = if (dynamicEnabled) fallback else BrandColors,
+        initialValue = fallback,
         key1 = artworkFileName,
         key2 = dynamicEnabled,
         key3 = fallbackSeed,
     ) {
-        if (!dynamicEnabled) {
-            value = BrandColors
-            return@produceState
-        }
+        if (!dynamicEnabled) return@produceState
         value = fallback
         if (artworkFileName == null) return@produceState
         value = withContext(Dispatchers.IO) {
             extractColors(context, artworkFileName) ?: fallback
         }
     }
-    return state
+    // Artwork colors drive the accents only; the theme keeps the background and base glow.
+    return state.copy(
+        accent = state.accent.asReadableAccent(),
+        backgroundTop = themedBackgroundTop,
+        backgroundBottom = palette.background,
+    )
 }
 
-private val BrandColors = ArtworkColors(
-    accent = PulseGreen,
-    secondary = PulseGreen,
-    backgroundTop = Color(0xFF0D1A15),
-    backgroundBottom = PulseBlack,
-    isFromArtwork = false,
-)
+/** Theme-owned top color of screen gradients (Slate stays flat, Midnight gets a neon wash). */
+private fun themedBackgroundTop(
+    palette: androidx.compose.material3.ColorScheme,
+    tokens: ThemeTokens,
+    visualTheme: VisualTheme,
+): Color = when {
+    visualTheme == VisualTheme.SLATE_MINIMAL -> palette.background
+    tokens.glass -> lerp(palette.background, palette.primary, 0.14f)
+    else -> lerp(palette.background, palette.primary, 0.10f)
+}
 
 private fun extractColors(context: Context, artworkFileName: String): ArtworkColors? {
     val app = context.applicationContext as? PulseApplication ?: return null
@@ -133,8 +152,8 @@ private fun extractColors(context: Context, artworkFileName: String): ArtworkCol
         ArtworkColors(
             accent = accent,
             secondary = Color(secondary.rgb).asReadableAccent(),
-            backgroundTop = lerp(accent, PulseBlack, 0.62f),
-            backgroundBottom = PulseBlack,
+            backgroundTop = lerp(accent, DefaultPulseBlack, 0.62f),
+            backgroundBottom = DefaultPulseBlack,
             isFromArtwork = true,
         )
     } catch (_: Exception) {

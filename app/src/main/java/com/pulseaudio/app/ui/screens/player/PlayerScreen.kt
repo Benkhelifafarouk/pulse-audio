@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -25,6 +27,7 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
@@ -33,6 +36,9 @@ import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Surface
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -68,10 +74,12 @@ import com.pulseaudio.app.PulseApplication
 import com.pulseaudio.app.R
 import com.pulseaudio.app.core.util.TextUtils
 import com.pulseaudio.app.domain.playback.RepeatMode
-import com.pulseaudio.app.ui.components.DeviceAudioBar
+import com.pulseaudio.app.domain.playback.SleepTimerMode
+import com.pulseaudio.app.domain.repository.AppSettings
 import com.pulseaudio.app.ui.components.LocalDynamicAccentEnabled
 import com.pulseaudio.app.ui.components.LocalSnackbar
 import com.pulseaudio.app.ui.components.LocalTrackActions
+import com.pulseaudio.app.ui.components.ThemePickerSheet
 import com.pulseaudio.app.ui.components.TrackArtwork
 import com.pulseaudio.app.ui.theme.PulseBlack
 import com.pulseaudio.app.ui.theme.PulseFavourite
@@ -83,6 +91,7 @@ import kotlinx.coroutines.launch
 fun PlayerScreen(
     viewModel: PlayerViewModel,
     onBack: () -> Unit,
+    onOpenListeningSections: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val container = (LocalContext.current.applicationContext as PulseApplication).container
@@ -98,6 +107,10 @@ fun PlayerScreen(
     var showQueueSheet by remember { mutableStateOf(false) }
     var showSleepSheet by remember { mutableStateOf(false) }
     var showSoundSheet by remember { mutableStateOf(false) }
+    var showThemePicker by remember { mutableStateOf(false) }
+    val settings by container.settingsRepository.settings.collectAsStateWithLifecycle(
+        initialValue = AppSettings(),
+    )
 
     val favoriteAddedMessage = stringResource(R.string.track_favorite_added)
     val favoriteRemovedMessage = stringResource(R.string.track_favorite_removed)
@@ -115,7 +128,7 @@ fun PlayerScreen(
     )
     val accent = colors.accent
 
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(
@@ -141,14 +154,16 @@ fun PlayerScreen(
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
-            return@Box
+            return@BoxWithConstraints
         }
+        val artworkHeight = (maxHeight * 0.35f).coerceIn(100.dp, 380.dp)
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp),
         ) {
             // Top bar
@@ -185,6 +200,13 @@ fun PlayerScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                IconButton(onClick = { showThemePicker = true }) {
+                    Icon(
+                        imageVector = Icons.Rounded.Palette,
+                        contentDescription = stringResource(R.string.theme_picker_title),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 IconButton(onClick = { trackActions.open(track) }) {
                     Icon(
                         imageVector = Icons.Rounded.MoreVert,
@@ -194,11 +216,63 @@ fun PlayerScreen(
                 }
             }
 
-            // Artwork
+            // Compact entry point: device volume, backend details and presets live in the sheet.
+            AssistChip(
+                onClick = { showSoundSheet = true },
+                label = {
+                    Text(
+                        text = stringResource(R.string.player_safety_chip),
+                        maxLines = 2,
+                        softWrap = true,
+                    )
+                },
+                leadingIcon = { Icon(Icons.Rounded.GraphicEq, contentDescription = null) },
+            )
+            if (state.sleepTimer.isActive) {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(start = 12.dp, end = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Rounded.Bedtime, contentDescription = null, tint = accent)
+                        Column(
+                            modifier = Modifier.weight(1f).clickable { showSleepSheet = true }
+                                .padding(horizontal = 10.dp, vertical = 10.dp),
+                        ) {
+                            Text(
+                                stringResource(R.string.sleep_timer_title),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                            Text(
+                                text = if (state.sleepTimer.mode == SleepTimerMode.END_OF_TRACK) {
+                                    stringResource(R.string.sleep_timer_ends_track)
+                                } else {
+                                    stringResource(R.string.sleep_timer_remaining,
+                                        TextUtils.formatCountdown(state.sleepTimer.remainingMs ?: 0L))
+                                },
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        }
+                        IconButton(onClick = playback::cancelSleepTimer) {
+                            Icon(Icons.Rounded.Close,
+                                contentDescription = stringResource(R.string.sleep_timer_cancel),
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                        }
+                    }
+                }
+            }
+
+            // Scrollable at large font scales / landscape; artwork never consumes control space.
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f)
+                    .height(artworkHeight)
                     .padding(vertical = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -360,12 +434,6 @@ fun PlayerScreen(
                 }
             }
 
-            // Device audio: STREAM_MUSIC volume + safety presets, directly in the player.
-            DeviceAudioBar(
-                accent = accent,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-
             // Secondary actions
             Row(
                 modifier = Modifier
@@ -377,6 +445,7 @@ fun PlayerScreen(
                 PlayerActionButton(
                     icon = Icons.Rounded.Bedtime,
                     label = stringResource(R.string.player_sleep_timer),
+                    modifier = Modifier.weight(1f),
                     active = state.sleepTimer.isActive,
                     activeColor = accent,
                     badge = state.sleepTimer.remainingMs?.let { TextUtils.formatCountdown(it) },
@@ -384,7 +453,8 @@ fun PlayerScreen(
                 )
                 PlayerActionButton(
                     icon = Icons.Rounded.GraphicEq,
-                    label = stringResource(R.string.player_sound),
+                    label = stringResource(R.string.player_safety_chip),
+                    modifier = Modifier.weight(1f),
                     active = safety.protectionActive,
                     activeColor = accent,
                     badge = null,
@@ -393,6 +463,7 @@ fun PlayerScreen(
                 PlayerActionButton(
                     icon = Icons.AutoMirrored.Rounded.QueueMusic,
                     label = stringResource(R.string.player_queue_title),
+                    modifier = Modifier.weight(1f),
                     active = false,
                     activeColor = accent,
                     badge = state.queue.size.takeIf { it > 0 }?.toString(),
@@ -402,6 +473,13 @@ fun PlayerScreen(
         }
     }
 
+    if (showThemePicker) {
+        ThemePickerSheet(
+            current = settings.visualTheme,
+            onSelect = { theme -> scope.launch { container.settingsRepository.setVisualTheme(theme) } },
+            onDismiss = { showThemePicker = false },
+        )
+    }
     if (showQueueSheet) {
         QueueSheet(
             queue = state.queue,
@@ -413,6 +491,10 @@ fun PlayerScreen(
             },
             onRemove = { index -> playback.removeQueueItem(index) },
             onMove = { from, to -> playback.moveQueueItem(from, to) },
+            onOpenListeningSections = {
+                showQueueSheet = false
+                onOpenListeningSections()
+            },
         )
     }
 
@@ -443,13 +525,14 @@ private fun PlayerActionButton(
     active: Boolean,
     activeColor: Color,
     badge: String?,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 6.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
@@ -464,7 +547,10 @@ private fun PlayerActionButton(
             style = MaterialTheme.typography.labelSmall,
             color = if (active) activeColor else MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            minLines = 2,
+            maxLines = 2,
+            softWrap = true,
+            overflow = TextOverflow.Ellipsis,
         )
         if (badge != null) {
             Text(

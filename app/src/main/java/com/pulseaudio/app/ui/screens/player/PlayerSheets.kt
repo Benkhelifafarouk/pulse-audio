@@ -45,6 +45,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,10 +57,13 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pulseaudio.app.PulseApplication
 import com.pulseaudio.app.R
 import com.pulseaudio.app.core.util.TextUtils
 import com.pulseaudio.app.domain.audio.AudioProfile
@@ -67,7 +71,7 @@ import com.pulseaudio.app.domain.audio.AudioSafetyState
 import com.pulseaudio.app.domain.model.Track
 import com.pulseaudio.app.domain.playback.SleepTimerMode
 import com.pulseaudio.app.domain.playback.SleepTimerState
-import com.pulseaudio.app.ui.components.DeviceAudioBar
+import com.pulseaudio.app.ui.components.DeviceAudioBarContent
 import com.pulseaudio.app.ui.components.TrackArtwork
 import com.pulseaudio.app.ui.components.audioProfileDescription
 import com.pulseaudio.app.ui.components.audioProfileTitle
@@ -87,6 +91,7 @@ fun QueueSheet(
     onSelect: (Int) -> Unit,
     onRemove: (Int) -> Unit,
     onMove: (Int, Int) -> Unit,
+    onOpenListeningSections: () -> Unit,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -105,6 +110,15 @@ fun QueueSheet(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 10.dp),
             )
+            Text(
+                text = stringResource(R.string.listening_sections_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 20.dp),
+            )
+            TextButton(onClick = onOpenListeningSections) {
+                Text(stringResource(R.string.listening_sections_title))
+            }
             if (queue.isEmpty()) {
                 Text(
                     text = stringResource(R.string.player_queue_empty),
@@ -258,6 +272,7 @@ fun SleepTimerSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(bottom = 24.dp),
         ) {
             Text(
@@ -379,9 +394,20 @@ fun SoundSheet(
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp),
             )
 
-            // Direct device volume + safety bar, paired with the detailed safety card below.
-            DeviceAudioBar(
+            // One set of controls only. The drawer is dismissed by swipe, Back or outside tap.
+            val container = (LocalContext.current.applicationContext as PulseApplication).container
+            val volume by container.deviceVolumeController.state
+                .collectAsStateWithLifecycle()
+            DeviceAudioBarContent(
+                volume = volume,
+                safety = safety,
                 accent = MaterialTheme.colorScheme.primary,
+                onSetVolume = container.deviceVolumeController::setVolumeIndex,
+                onStepUp = container.deviceVolumeController::stepUp,
+                onStepDown = container.deviceVolumeController::stepDown,
+                onToggleMute = container.deviceVolumeController::toggleMute,
+                onToggleSafety = onToggleEnabled,
+                onSelectProfile = onSelectProfile,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
 
@@ -393,32 +419,16 @@ fun SoundSheet(
                 color = PulseSurfaceHigh,
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.audio_safety_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = audioSafetyStatusText(safety),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = statusColor,
-                                maxLines = 2,
-                                softWrap = true,
-                            )
-                        }
-                        Switch(
-                            checked = safety.enabled,
-                            onCheckedChange = onToggleEnabled,
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                            ),
-                        )
-                    }
+                    Text(
+                        text = audioProfileTitle(safety.profile),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = audioProfileDescription(safety.profile),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     Spacer(Modifier.height(8.dp))
                     Text(
                         text = audioSafetyStatusDetail(safety),
@@ -429,20 +439,12 @@ fun SoundSheet(
             }
 
             Text(
-                text = stringResource(R.string.audio_profile_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp),
+                text = stringResource(R.string.audio_safety_drawer_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
             )
-            AudioProfile.entries.forEach { profile ->
-                SheetOptionRow(
-                    icon = profileIcon(profile),
-                    title = audioProfileTitle(profile),
-                    subtitle = audioProfileDescription(profile),
-                    selected = safety.profile == profile,
-                    onClick = { onSelectProfile(profile) },
-                )
-            }
+
         }
     }
 }
@@ -490,8 +492,7 @@ internal fun SheetOptionRow(
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                 color = tint ?: if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                softWrap = true,
             )
             if (subtitle != null) {
                 Text(

@@ -30,7 +30,17 @@ codebase so later versions can be added without refactoring Phase 1 code.
 - Mini-player / bottom bar / bottom-sheet navigation-bar spacing fix; label clipping fixed.
 - `LICENSE` restored to MIT.
 
-## v0.4.0 — Optional cloud backup (opt-in)
+## v0.4.0 — Player drawer, sleep timer, multi-theme & widget polish (delivered)
+- Collapsible **Audio Safety** drawer: compact chip + bottom action bar open the Sound & safety
+  sheet on demand instead of a permanently expanded panel.
+- Visible sleep-timer countdown banner in the player with quick presets and cancel.
+- Queue sheet links to extensible **listening sections** in the library.
+- Four original selectable themes (Dark Emerald, Midnight Neon, Warm Amber, Slate Minimal) with
+  live switching from Settings and the player; persisted in settings.
+- `4×3` widget chip padding/min-height polish and `previewLayout` + resize metadata for the
+  Android widget picker (vendor launchers that ignore it fall back to a generated preview).
+
+## v0.5.0 — Optional cloud backup (opt-in)
 - Implement `CloudSyncRepository` with a user-supplied Google Drive app folder (OAuth only when
   the user explicitly connects).
 - Sync playlists, favorites, play counts, and settings; audio files remain local unless the user

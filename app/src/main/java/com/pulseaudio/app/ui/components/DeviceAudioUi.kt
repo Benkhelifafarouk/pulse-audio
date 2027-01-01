@@ -1,6 +1,7 @@
 package com.pulseaudio.app.ui.components
 
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -91,6 +92,7 @@ fun DeviceAudioBar(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DeviceAudioBarContent(
     volume: DeviceVolumeState,
@@ -103,7 +105,11 @@ fun DeviceAudioBarContent(
     onToggleSafety: (Boolean) -> Unit,
     onSelectProfile: (AudioProfile) -> Unit,
     modifier: Modifier = Modifier,
-    onQuickToggleSafety: () -> Unit = { onToggleSafety(!safety.enabled || safety.profile == AudioProfile.DAY) },
+    onQuickToggleSafety: () -> Unit = {
+        val nightActive = safety.enabled && safety.profile == AudioProfile.NIGHT
+        onSelectProfile(if (nightActive) AudioProfile.DAY else AudioProfile.NIGHT)
+        onToggleSafety(true)
+    },
 ) {
     val profile = safety.profile
     val statusColor = audioSafetyStatusColor(safety)
@@ -237,23 +243,23 @@ fun DeviceAudioBarContent(
                 }
             }
 
-            // Safety presets: Day / Night / Stealth / Headphone Comfort.
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            // Responsive two-column presets: long English/German/Arabic labels can grow vertically.
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                maxItemsInEachRow = 2,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 AudioProfile.entries.forEach { entry ->
                     FilterChip(
                         selected = profile == entry,
                         onClick = { onSelectProfile(entry) },
+                        modifier = Modifier.weight(1f),
                         label = {
                             Text(
                                 text = audioProfileTitle(entry),
                                 style = MaterialTheme.typography.labelMedium,
-                                maxLines = 1,
+                                softWrap = true,
                             )
                         },
                         shape = RoundedCornerShape(50),

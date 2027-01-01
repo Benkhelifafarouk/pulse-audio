@@ -8,6 +8,7 @@ import com.pulseaudio.app.data.storage.PrivateStorageManager
 import com.pulseaudio.app.domain.audio.AudioProfile
 import com.pulseaudio.app.domain.audio.AudioSafetyController
 import com.pulseaudio.app.domain.audio.AudioSafetyState
+import com.pulseaudio.app.domain.model.VisualTheme
 import com.pulseaudio.app.domain.repository.AppSettings
 import com.pulseaudio.app.domain.repository.CloudSyncRepository
 import com.pulseaudio.app.domain.repository.CloudSyncState
@@ -64,6 +65,10 @@ class SettingsViewModel(
         SharingStarted.WhileSubscribed(5_000),
         SettingsUiState(language = languageManager.current()),
     )
+
+    fun setVisualTheme(theme: VisualTheme) {
+        viewModelScope.launch { settingsRepository.setVisualTheme(theme) }
+    }
 
     fun setDynamicAccent(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setDynamicAccentEnabled(enabled) }
